@@ -211,8 +211,7 @@ def audit_log(conn: sqlite3.Connection, user: dict, action: Optional[str] = None
 
 def _load_metrics() -> Optional[dict]:
     from engine import model_io
-    p = model_io.MODELS_DIR / "metrics_v1.json"
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    return model_io.published_metrics()
 
 
 def model_metrics(conn: sqlite3.Connection, user: dict) -> dict:
@@ -222,6 +221,11 @@ def model_metrics(conn: sqlite3.Connection, user: dict) -> dict:
         raise not_found("Aucune métrique : lancer scripts/train_v1.py.")
     reg = [dict(r) for r in conn.execute("SELECT version, path, status, approved_by, approved_at, metrics_json "
                                          "FROM model_registry ORDER BY status DESC")]
+    conf_test = m["systemes"][m["production_system"]]["test"] if m.get("configuration") else None
     for r in reg:
         r["metrics"] = json.loads(r.pop("metrics_json") or "{}")
+        if conf_test is not None and r["status"] == "production" and r["version"] == m["configuration"].get("version", r["version"]):
+            # métriques de la configuration courante (garde-fous décidés par l'équipe), pas celles de l'entraînement
+            r["metrics"] = {k: conf_test[k] for k in ("precision", "recall", "f1", "taux_fausses_alertes")}
+            r["configuration"] = m["configuration"]["nom"]
     return {"metrics": m, "registry": reg}

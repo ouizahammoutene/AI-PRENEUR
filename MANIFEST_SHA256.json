@@ -1,7 +1,7 @@
 {
  "description": "Empreintes SHA-256 du dataset synthetique et du modele v1 figes (QR Sentinel).",
- "genere_le": "2026-12-14T23:36:34+01:00",
- "raison": "Gel initial : dataset v2 (113 217 transactions) et modele qrs-xgboost-v1, etat v1-ref",
+ "genere_le": "2026-12-14T23:54:36+01:00",
+ "raison": "v1.1 : garde-fous decides par l'equipe (A + AMOUNT_EXTREME) ecrits dans models/production.json ; modele, seuils, dataset et metrics_v1.json inchanges",
  "immuables": {
   "data/raw/labels.csv": "acb08b26e4df65b444ebe9ec8a550a3505c249b026fafbe30f0fb047519f5b4a",
   "data/raw/merchants.csv": "94fa016baeb63cc6c8173854f418310a0dffb078978ff54aa1f4d8a74925ddb6",
@@ -13,7 +13,7 @@
   "models/reference_qrs-xgboost-v1.json": "4eff532344d52b8c6b8f2cc777055958e2105fb1dcc8a4c0356b6c6195cfd62d"
  },
  "etat_initial_modifiable": {
-  "models/production.json": "ea1bb9f06b4694236d80380ebe5c621133dea3a6ac42dc7ad0469e1f864f61d2",
+  "models/production.json": "067bb4d6493e69217a2922fc4f03d5e13b80511ed83288f679636699568df5e9",
   "models/registry.json": "e81fb9e5d3e5756480ec093948cffa0f477212885df9deb56de2bf4fea6d7fd6"
  }
 }

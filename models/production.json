@@ -1,4 +1,868 @@
 {
  "version": "qrs-xgboost-v1",
- "path": "qrs_xgboost_v1.joblib"
+ "path": "qrs_xgboost_v1.joblib",
+ "configurations": {
+  "qrs-xgboost-v1": {
+   "nom": "v1.1 : garde-fous A + AMOUNT_EXTREME (MULE_FANIN en signal non bloquant)",
+   "floor_rules": [
+    "AMOUNT_EXTREME",
+    "BENEFICIARY_MISMATCH",
+    "NEW_DEVICE_BURST"
+   ],
+   "decision": {
+    "decide_par": "Equipe QR Sentinel",
+    "date": "2026-12-14T23:51:43",
+    "raison": "Analyse etape 7 : meme rappel que la configuration initiale sur le test et les 7 scenarios du Lab, 30 fausses alertes de moins (MULE_FANIN). AMOUNT_EXTREME est garde comme garde-fou METIER (plafond de montant par rapport aux habitudes du client), pas pour ses chiffres : 0 fraude sur 5 declenchements en validation comme en test.",
+    "analyse": "docs/ANALYSE_GARDE_FOUS.md",
+    "modele_reentraine": false,
+    "seuils_modifies": false
+   },
+   "metriques": {
+    "cle": "xgboost_plus_garde_fous",
+    "systeme": {
+     "seuils": {
+      "review_threshold": 0.23138771811127626,
+      "block_threshold": 0.27,
+      "policy": {
+       "max_alert_rate": 0.03,
+       "block_min_precision": 0.95
+      },
+      "val_f1_flagged": 0.9445910290237467,
+      "val_alert_rate": 0.012528399870172022,
+      "source": "re-choisis sur la validation (identiques à ceux de l'entraînement)"
+     },
+     "validation": {
+      "precision": 0.927461139896373,
+      "recall": 0.9623655913978495,
+      "f1": 0.9445910290237467,
+      "fraudes_signalees": 179,
+      "legitimes_signales_a_tort": 14,
+      "fraudes_manquees": 7,
+      "legitimes_autorises": 15205,
+      "taux_fausses_alertes": 0.0009199027531375254,
+      "taux_alertes": 0.012528399870172022,
+      "matrice_confusion": {
+       "vrai_fraude": {
+        "signale": 179,
+        "autorise": 7
+       },
+       "vrai_legitime": {
+        "signale": 14,
+        "autorise": 15205
+       }
+      },
+      "decisions_par_label": {
+       "AUTHORIZE": {
+        "fraude": 7,
+        "legitime": 15205
+       },
+       "REVIEW": {
+        "fraude": 2,
+        "legitime": 5
+       },
+       "BLOCK": {
+        "fraude": 177,
+        "legitime": 9
+       }
+      }
+     },
+     "test": {
+      "precision": 0.9343283582089552,
+      "recall": 0.8324468085106383,
+      "f1": 0.880450070323488,
+      "fraudes_signalees": 313,
+      "legitimes_signales_a_tort": 22,
+      "fraudes_manquees": 63,
+      "legitimes_autorises": 18227,
+      "taux_fausses_alertes": 0.0012055455093429777,
+      "taux_alertes": 0.017986577181208052,
+      "matrice_confusion": {
+       "vrai_fraude": {
+        "signale": 313,
+        "autorise": 63
+       },
+       "vrai_legitime": {
+        "signale": 22,
+        "autorise": 18227
+       }
+      },
+      "decisions_par_label": {
+       "AUTHORIZE": {
+        "fraude": 63,
+        "legitime": 18227
+       },
+       "REVIEW": {
+        "fraude": 4,
+        "legitime": 9
+       },
+       "BLOCK": {
+        "fraude": 309,
+        "legitime": 13
+       }
+      }
+     },
+     "test_par_famille": {
+      "beneficiary_mismatch_dynamic": {
+       "transactions": 71,
+       "rappel_transactions": 1.0,
+       "bloquees": 71,
+       "attaques": 25,
+       "attaques_detectees": 25,
+       "reservee_au_test": true
+      },
+      "burst_new_device": {
+       "transactions": 93,
+       "rappel_transactions": 0.956989247311828,
+       "bloquees": 88,
+       "attaques": 13,
+       "attaques_detectees": 13,
+       "reservee_au_test": false
+      },
+      "impossible_travel": {
+       "transactions": 81,
+       "rappel_transactions": 0.3333333333333333,
+       "bloquees": 24,
+       "attaques": 60,
+       "attaques_detectees": 20,
+       "reservee_au_test": true
+      },
+      "mule_fanin": {
+       "transactions": 55,
+       "rappel_transactions": 1.0,
+       "bloquees": 55,
+       "attaques": 3,
+       "attaques_detectees": 3,
+       "reservee_au_test": false
+      },
+      "static_qr_swap": {
+       "transactions": 26,
+       "rappel_transactions": 1.0,
+       "bloquees": 26,
+       "attaques": 5,
+       "attaques_detectees": 5,
+       "reservee_au_test": false
+      },
+      "unusual_amount": {
+       "transactions": 50,
+       "rappel_transactions": 0.9,
+       "bloquees": 45,
+       "attaques": 37,
+       "attaques_detectees": 34,
+       "reservee_au_test": false
+      }
+     },
+     "test_legitimes_difficiles": {
+      "big_purchase": {
+       "transactions": 42,
+       "signales_a_tort": 2,
+       "taux_signales": 0.047619047619047616
+      },
+      "new_phone": {
+       "transactions": 42,
+       "signales_a_tort": 4,
+       "taux_signales": 0.09523809523809523
+      },
+      "new_popular_merchant": {
+       "transactions": 48,
+       "signales_a_tort": 0,
+       "taux_signales": 0.0
+      },
+      "small_burst_known": {
+       "transactions": 91,
+       "signales_a_tort": 0,
+       "taux_signales": 0.0
+      },
+      "traveler": {
+       "transactions": 40,
+       "signales_a_tort": 0,
+       "taux_signales": 0.0
+      }
+     },
+     "test_courbe_pr": {
+      "average_precision": 0.9197526016676304,
+      "points": [
+       {
+        "recall": 1.0,
+        "precision": 0.020187919463087248,
+        "threshold": 1.0934200872725341e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.020357336220898754,
+        "threshold": 1.7463760741520673e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.02053186261125976,
+        "threshold": 1.8986012946697883e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.02070826678416038,
+        "threshold": 2.00701742869569e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.020887728459530026,
+        "threshold": 2.09284589800518e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.021070327822919586,
+        "threshold": 2.1637619283865206e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.02125614788851829,
+        "threshold": 2.2264688595896587e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.02144527462499287,
+        "threshold": 2.2891479602549225e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.0216390423572744,
+        "threshold": 2.3477517970604822e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.021836343573959,
+        "threshold": 2.40401022892911e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.022035984293500555,
+        "threshold": 2.4510824005119503e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.022239309161885608,
+        "threshold": 2.497737659723498e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.02244642110918751,
+        "threshold": 2.5395054763066582e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.022657426935824045,
+        "threshold": 2.582545312179718e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.022872437496198064,
+        "threshold": 2.6307065127184615e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.02309014984033407,
+        "threshold": 2.6718222216004506e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.023313492063492064,
+        "threshold": 2.7164154744241387e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.023544145272385724,
+        "threshold": 2.7564512492972426e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.023776400657645125,
+        "threshold": 2.7995909476885572e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.024014817653445743,
+        "threshold": 2.8428496079868637e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.024256499580672216,
+        "threshold": 2.8785931135644205e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.024504692387904068,
+        "threshold": 2.9231980079202913e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.024758016724830446,
+        "threshold": 2.9679735234822147e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.025014969063934536,
+        "threshold": 3.0099565265118144e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.025279010353637218,
+        "threshold": 3.0476963729597628e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.02554868519399334,
+        "threshold": 3.0935934773879126e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.025825949584449483,
+        "threshold": 3.136710438411683e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.026105672429354996,
+        "threshold": 3.1780054996488616e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.026393373578548363,
+        "threshold": 3.218508936697617e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.02668938103350369,
+        "threshold": 3.2580432161921635e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.026986291538075073,
+        "threshold": 3.304725032649003e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.02729186325034478,
+        "threshold": 3.346575249452144e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.027604434329344396,
+        "threshold": 3.390089841559529e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.027926322043969103,
+        "threshold": 3.435209146118723e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.028253681995792004,
+        "threshold": 3.4802145819412544e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.028590981674397383,
+        "threshold": 3.5229601053288206e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.02893420546363986,
+        "threshold": 3.56947275577113e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.029288051098301918,
+        "threshold": 3.6114714021096006e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.02965299684542587,
+        "threshold": 3.6587094655260444e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.030022357074417118,
+        "threshold": 3.706505594891496e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.030403493167300073,
+        "threshold": 3.755850048037246e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.03079695306740929,
+        "threshold": 3.7934263673378155e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.031203319502074688,
+        "threshold": 3.84354279958643e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.03161523585302279,
+        "threshold": 3.893626853823662e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.032035443469370366,
+        "threshold": 3.9453007047995925e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.03246697176409637,
+        "threshold": 3.995278166257776e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.03291028446389497,
+        "threshold": 4.049103517900221e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.03336883209087682,
+        "threshold": 4.101044760318473e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.03384338433843384,
+        "threshold": 4.156018258072436e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.03432849447639916,
+        "threshold": 4.209122198517434e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.03482448828378253,
+        "threshold": 4.2618725274223834e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.035338345864661655,
+        "threshold": 4.31511907663662e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.035864173979397174,
+        "threshold": 4.3644875404424965e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.03640941222039314,
+        "threshold": 4.4277607230469584e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.03696784976895094,
+        "threshold": 4.489933780860156e-05
+       },
+       {
+        "recall": 1.0,
+        "precision": 0.037547433592969845,
+        "threshold": 4.555047053145245e-05
+       },
+       {
+        "recall": 0.9973404255319149,
+        "precision": 0.038044029623617734,
+        "threshold": 4.6166165702743456e-05
+       },
+       {
+        "recall": 0.9973404255319149,
+        "precision": 0.038655808679517574,
+        "threshold": 4.681450081989169e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.039186923721709975,
+        "threshold": 4.750890002469532e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.03983809118023008,
+        "threshold": 4.8267331294482574e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.04050687750460306,
+        "threshold": 4.8954134399537e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.041212121212121214,
+        "threshold": 4.983547842130065e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.041937654182552145,
+        "threshold": 5.068017708254047e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.04269406392694064,
+        "threshold": 5.1376617193454877e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.043473207020806696,
+        "threshold": 5.218444493948482e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.04428131659957376,
+        "threshold": 5.290665285428986e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.04512003860538062,
+        "threshold": 5.377785055316053e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.045985491208656096,
+        "threshold": 5.475788930198178e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.04689067201604814,
+        "threshold": 5.575269824475981e-05
+       },
+       {
+        "recall": 0.9946808510638298,
+        "precision": 0.04782608695652174,
+        "threshold": 5.665255957865156e-05
+       },
+       {
+        "recall": 0.9920212765957447,
+        "precision": 0.04866910229645094,
+        "threshold": 5.770010830019601e-05
+       },
+       {
+        "recall": 0.9920212765957447,
+        "precision": 0.04968034096963239,
+        "threshold": 5.8819892728934065e-05
+       },
+       {
+        "recall": 0.9920212765957447,
+        "precision": 0.05073449401523395,
+        "threshold": 5.9906262322328985e-05
+       },
+       {
+        "recall": 0.9920212765957447,
+        "precision": 0.05184876285793717,
+        "threshold": 6.110521644586697e-05
+       },
+       {
+        "recall": 0.9920212765957447,
+        "precision": 0.05300554213443229,
+        "threshold": 6.217315967660397e-05
+       },
+       {
+        "recall": 0.9920212765957447,
+        "precision": 0.05421511627906977,
+        "threshold": 6.338622188195586e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.055324211778703156,
+        "threshold": 6.473600660683587e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.05663824604141291,
+        "threshold": 6.610948912566528e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.05802526906878802,
+        "threshold": 6.738122465321794e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.05947242206235012,
+        "threshold": 6.868115451652557e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.0610036077402427,
+        "threshold": 7.013270806055516e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.06260518343991922,
+        "threshold": 7.140988600440323e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.06430423509075195,
+        "threshold": 7.25744102965109e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.06608633860365962,
+        "threshold": 7.436997111653909e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.06797003471587795,
+        "threshold": 7.604023994645104e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.06996426556328757,
+        "threshold": 7.791968528181314e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.07207905444681263,
+        "threshold": 7.987977733137086e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.07432567432567433,
+        "threshold": 8.185052865883335e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.07671684883481131,
+        "threshold": 8.396336488658562e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.07926699339441722,
+        "threshold": 8.64633620949462e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.08199250606127396,
+        "threshold": 8.876861829776317e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.08493150684931507,
+        "threshold": 9.14639895199798e-05
+       },
+       {
+        "recall": 0.9893617021276596,
+        "precision": 0.08808903623016813,
+        "threshold": 9.400406270287931e-05
+       },
+       {
+        "recall": 0.9867021276595744,
+        "precision": 0.0912444663059518,
+        "threshold": 9.701414091978222e-05
+       },
+       {
+        "recall": 0.9840425531914894,
+        "precision": 0.09462915601023018,
+        "threshold": 0.00010056410246761516
+       },
+       {
+        "recall": 0.9840425531914894,
+        "precision": 0.09858779642952305,
+        "threshold": 0.00010338220454286784
+       },
+       {
+        "recall": 0.9840425531914894,
+        "precision": 0.1028634973589102,
+        "threshold": 0.00010689785267459229
+       },
+       {
+        "recall": 0.9840425531914894,
+        "precision": 0.10755813953488372,
+        "threshold": 0.00011048394662793726
+       },
+       {
+        "recall": 0.9787234042553191,
+        "precision": 0.1120584652862363,
+        "threshold": 0.00011492624616948888
+       },
+       {
+        "recall": 0.973404255319149,
+        "precision": 0.1170076726342711,
+        "threshold": 0.00011963657016167417
+       },
+       {
+        "recall": 0.973404255319149,
+        "precision": 0.12314939434724091,
+        "threshold": 0.000124508558656089
+       },
+       {
+        "recall": 0.973404255319149,
+        "precision": 0.1299715909090909,
+        "threshold": 0.00012966853682883084
+       },
+       {
+        "recall": 0.9707446808510638,
+        "precision": 0.13721804511278196,
+        "threshold": 0.00013561721425503492
+       },
+       {
+        "recall": 0.9680851063829787,
+        "precision": 0.14542548941270475,
+        "threshold": 0.00014201930025592446
+       },
+       {
+        "recall": 0.9627659574468085,
+        "precision": 0.15423945462292288,
+        "threshold": 0.00015068576612975448
+       },
+       {
+        "recall": 0.9601063829787234,
+        "precision": 0.16484018264840183,
+        "threshold": 0.00015883115702308714
+       },
+       {
+        "recall": 0.9574468085106383,
+        "precision": 0.17699115044247787,
+        "threshold": 0.00016887531091924757
+       },
+       {
+        "recall": 0.9574468085106383,
+        "precision": 0.19179541822056473,
+        "threshold": 0.00018274677859153599
+       },
+       {
+        "recall": 0.9547872340425532,
+        "precision": 0.2085996513654852,
+        "threshold": 0.00019723240984603763
+       },
+       {
+        "recall": 0.949468085106383,
+        "precision": 0.2281150159744409,
+        "threshold": 0.00021479309361893684
+       },
+       {
+        "recall": 0.949468085106383,
+        "precision": 0.25337118523775726,
+        "threshold": 0.00023956713266670704
+       },
+       {
+        "recall": 0.9441489361702128,
+        "precision": 0.28354632587859424,
+        "threshold": 0.0002775420725811273
+       },
+       {
+        "recall": 0.9361702127659575,
+        "precision": 0.32116788321167883,
+        "threshold": 0.0003426909679546952
+       },
+       {
+        "recall": 0.9335106382978723,
+        "precision": 0.37340425531914895,
+        "threshold": 0.0004642566491384059
+       },
+       {
+        "recall": 0.9308510638297872,
+        "precision": 0.44642857142857145,
+        "threshold": 0.0008014116901904345
+       },
+       {
+        "recall": 0.9095744680851063,
+        "precision": 0.5445859872611465,
+        "threshold": 0.002096032490953803
+       },
+       {
+        "recall": 0.9042553191489362,
+        "precision": 0.7203389830508474,
+        "threshold": 0.00969209149479866
+       },
+       {
+        "recall": 0.7978723404255319,
+        "precision": 0.9615384615384616,
+        "threshold": 0.36031943559646606
+       },
+       {
+        "recall": 0.4148936170212766,
+        "precision": 1.0,
+        "threshold": 0.9725601077079773
+       },
+       {
+        "recall": 0.0,
+        "precision": 1.0,
+        "threshold": 0.9998687505722046
+       }
+      ]
+     }
+    },
+    "analyse_erreurs": {
+     "fausses_alertes_par_regle": {
+      "AMOUNT_UNUSUAL": 12,
+      "(modèle seul)": 5,
+      "AMOUNT_EXTREME": 5
+     },
+     "fraudes_manquees_par_famille": {
+      "impossible_travel": 54,
+      "unusual_amount": 5,
+      "burst_new_device": 4
+     },
+     "note": "Règles listées = règles présentes sur la transaction ; une règle non bloquante ne cause pas l'alerte."
+    },
+    "points_de_fonctionnement_test": [
+     {
+      "seuil_review": 0.02,
+      "fraudes_signalees": 338,
+      "fraudes_manquees": 38,
+      "legitimes_signales_a_tort": 84,
+      "precision": 0.8009478672985783,
+      "rappel": 0.898936170212766,
+      "retenu": false
+     },
+     {
+      "seuil_review": 0.05,
+      "fraudes_signalees": 334,
+      "fraudes_manquees": 42,
+      "legitimes_signales_a_tort": 50,
+      "precision": 0.8697916666666666,
+      "rappel": 0.8882978723404256,
+      "retenu": false
+     },
+     {
+      "seuil_review": 0.1,
+      "fraudes_signalees": 329,
+      "fraudes_manquees": 47,
+      "legitimes_signales_a_tort": 36,
+      "precision": 0.9013698630136986,
+      "rappel": 0.875,
+      "retenu": false
+     },
+     {
+      "seuil_review": 0.23138771811127626,
+      "fraudes_signalees": 313,
+      "fraudes_manquees": 63,
+      "legitimes_signales_a_tort": 22,
+      "precision": 0.9343283582089552,
+      "rappel": 0.8324468085106383,
+      "retenu": true
+     },
+     {
+      "seuil_review": 0.5,
+      "fraudes_signalees": 290,
+      "fraudes_manquees": 86,
+      "legitimes_signales_a_tort": 14,
+      "precision": 0.9539473684210527,
+      "rappel": 0.7712765957446809,
+      "retenu": false
+     },
+     {
+      "seuil_review": 0.8,
+      "fraudes_signalees": 265,
+      "fraudes_manquees": 111,
+      "legitimes_signales_a_tort": 6,
+      "precision": 0.977859778597786,
+      "rappel": 0.7047872340425532,
+      "retenu": false
+     },
+     {
+      "seuil_review": 0.95,
+      "fraudes_signalees": 239,
+      "fraudes_manquees": 137,
+      "legitimes_signales_a_tort": 5,
+      "precision": 0.9795081967213115,
+      "rappel": 0.6356382978723404,
+      "retenu": false
+     }
+    ]
+   }
+  }
+ }
 }

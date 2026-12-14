@@ -32,10 +32,19 @@ def test_lab_replay_reproduces_published_production_metrics(raw_tables):
     from lab import runner
     tx, m, u = raw_tables
     labels = pd.read_csv(config.RAW_DIR / "labels.csv", keep_default_na=False)
-    rep = runner.run(runner.prepare_tables("principal", tx, labels, m, u))
-    pub = json.loads((model_io.MODELS_DIR / "metrics_v1.json").read_text(encoding="utf-8"))
-    for lab_name, pub_name in (("production", pub["production_system"]), ("xgboost_seul", "xgboost_seul"),
-                               ("hgb_seul", "hgb_seul"), ("regles_seules", "regles_seules")):
+    prep = runner.prepare_tables("principal", tx, labels, m, u)
+    pub = model_io.published_metrics()          # metrics_v1.json + configuration courante (production.json)
+    rep = runner.run(prep)
+    pairs = [("production", pub["production_system"]), ("xgboost_seul", "xgboost_seul"),
+             ("hgb_seul", "hgb_seul"), ("regles_seules", "regles_seules")]
+    if pub.get("systeme_initial"):
+        # la configuration initiale (figée dans metrics_v1.json) reste reproductible : rejouée comme candidat
+        bundle = model_io.load_production()
+        rep_init = runner.run(prep, {"review_threshold": bundle["review_threshold"], "block_threshold": bundle["block_threshold"],
+                                     "floor_rules": bundle["floor_rules_initiales"]})
+        rep["systemes"]["initial"] = rep_init["systemes"]["candidat"]
+        pairs.append(("initial", pub["systeme_initial"]))
+    for lab_name, pub_name in pairs:
         a, b = rep["systemes"][lab_name]["metriques"], pub["systemes"][pub_name]["test"]
         for k in ("fraudes_signalees", "legitimes_signales_a_tort", "fraudes_manquees"):
             assert a[k] == b[k], (lab_name, k, a[k], b[k])

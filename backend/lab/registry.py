@@ -102,8 +102,11 @@ def _set_production(conn, user: dict, entry: dict, approved_by: str, action: str
     entry.update(status="production", approved_by=approved_by, approved_at=now_s)
     reg.append(entry)
     (model_io.MODELS_DIR / "registry.json").write_text(json.dumps(reg, ensure_ascii=False, indent=1), encoding="utf-8")
-    model_io.PRODUCTION_POINTER.write_text(json.dumps({"version": entry["version"], "path": entry["path"]}, indent=1),
-                                           encoding="utf-8")
+    ptr = {"version": entry["version"], "path": entry["path"]}
+    confs = model_io.production_pointer().get("configurations")
+    if confs:   # décisions d'équipe par version (garde-fous) : conservées lors d'une promotion / d'un retour arrière
+        ptr["configurations"] = confs
+    model_io.PRODUCTION_POINTER.write_text(json.dumps(ptr, ensure_ascii=False, indent=1), encoding="utf-8")
     with db.immediate(conn):
         conn.execute("UPDATE model_registry SET status='candidate' WHERE status='production'")
         conn.execute("DELETE FROM model_registry WHERE version=?", (entry["version"],))
