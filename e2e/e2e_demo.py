@@ -1,0 +1,221 @@
+"""Test de bout en bout dans un vrai navigateur (Playwright + Chrome/Chromium).
+
+Prérequis : serveur lancé (scripts\\start_demo.bat) sur une base neuve, puis
+    pip install playwright && python -m playwright install chromium
+    python e2e/e2e_demo.py [--base http://127.0.0.1:8000] [--shots dossier]
+
+Parcours : commerçant crée une demande -> QR -> client ouvre le lien, choisit les signaux,
+confirme -> AUTHORIZE (soldes) ; 60 000 DZD -> REVIEW ; lien réutilisé -> refusé ; cas difficile
+-> BLOCK ; analyste : file, détail, verdicts, rapports séparés, page modèle. DONNÉES SYNTHÉTIQUES.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+PAYER, MERCHANT, ANALYST = "P00404", "M00248", "A0001"
+
+
+def money(text: str) -> int:
+    """'49 998,50 DZD' -> centimes (int)."""
+    t = re.sub(r"[^\d,−-]", "", text.replace(" ", "").replace("\xa0", ""))
+    neg = t.startswith(("−", "-"))
+    ent, dec = t.lstrip("−-").split(",")
+    v = int(ent) * 100 + int(dec)
+    return -v if neg else v
+
+
+def read_money(loc) -> int:
+    expect(loc).to_have_text(re.compile(r"\d,\d\d DZD"))
+    return money(loc.inner_text())
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="http://127.0.0.1:8000")
+    ap.add_argument("--shots", default=None)
+    ap.add_argument("--chrome", default=None, help="chemin d'un Chrome installé (sinon Chromium de Playwright)")
+    a = ap.parse_args(argv)
+    shots = Path(a.shots) if a.shots else None
+    if shots:
+        shots.mkdir(parents=True, exist_ok=True)
+    errors: list[str] = []
+    step = lambda m: print("  ✓", m, flush=True)  # noqa: E731
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=a.chrome) if a.chrome else p.chromium.launch()
+
+        def ctx():
+            c = browser.new_context(viewport={"width": 1366, "height": 900}, locale="fr-FR")
+            pg = c.new_page()
+            pg.on("console", lambda m: errors.append(f"{m.type}: {m.text}") if m.type == "error" else None)
+            pg.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
+            return pg
+
+        def shot(pg, name):
+            if shots:
+                pg.screenshot(path=str(shots / f"{name}.png"), full_page=True)
+
+        m, c, an = ctx(), ctx(), ctx()
+
+        # ---- commerçant
+        m.goto(a.base + "/")
+        expect(m.get_by_text("données entièrement synthétiques")).to_be_visible()
+        m.get_by_test_id(f"login-{MERCHANT}").click()
+        expect(m).to_have_url(re.compile(r"/commercant$"))
+        m_bal0 = read_money(m.get_by_test_id("merchant-balance"))
+        m.fill("#amount", "1850,50")
+        m.get_by_test_id("create-request").click()
+        expect(m.get_by_test_id("qr-block").locator("img")).to_be_visible()
+        link = m.get_by_test_id("pay-link").inner_text()
+        assert "/pay/" in link
+        shot(m, "01_commercant_qr")
+        step("commerçant : demande de 1 850,50 DZD, QR affiché")
+
+        # ---- client : ouvre le lien, se connecte, paie (appareil habituel, chez le commerçant)
+        c.goto(link)
+        c.get_by_test_id(f"login-{PAYER}").click()
+        expect(c.get_by_test_id("pay-amount")).to_have_text(re.compile(r"1\s850,50"))
+        expect(c.get_by_test_id("signal-simulator")).to_be_visible()
+        shot(c, "02_client_confirmation")
+        c.get_by_test_id("confirm-pay").click()
+        res = c.get_by_test_id("pay-result")
+        expect(res).to_be_visible()
+        expect(res.locator("[data-decision]")).to_have_attribute("data-decision", "AUTHORIZE")
+        shot(c, "03_client_autorise")
+        step("client : paiement AUTHORIZE")
+        expect(m.get_by_test_id("request-status")).to_have_text("Utilisé", timeout=10_000)
+        expect(m.get_by_test_id("request-payment-status")).to_have_text("Payé")
+        m.reload()
+        assert read_money(m.get_by_test_id("merchant-balance")) == m_bal0 + 185_050
+        step("commerçant : statut « Utilisé / Payé », solde +1 850,50 DZD")
+
+        # ---- rejeu du même lien : refusé
+        c.goto(link)
+        expect(c.get_by_test_id("pay-unavailable")).to_be_visible()
+        expect(c.get_by_test_id("confirm-pay")).to_have_count(0)
+        step("lien déjà utilisé : paiement impossible")
+
+        # ---- REVIEW : montant extrême
+        c.goto(a.base + "/client")
+        bal_before = read_money(c.get_by_test_id("client-balance"))
+        m.fill("#amount", "60000")
+        m.get_by_test_id("create-request").click()
+        expect(m.get_by_test_id("request-status")).to_have_text("En attente du client")
+        link2 = m.get_by_test_id("pay-link").inner_text()
+        assert link2 != link
+        c.goto(link2)
+        c.get_by_test_id("confirm-pay").click()
+        expect(c.get_by_test_id("pay-result").locator("[data-decision]")).to_have_attribute("data-decision", "REVIEW")
+        expect(c.get_by_test_id("reasons")).to_contain_text("Montant extrême")
+        shot(c, "04_client_review")
+        c.goto(a.base + "/client")
+        assert read_money(c.get_by_test_id("client-balance")) == bal_before
+        step("60 000 DZD : REVIEW avec raison « Montant extrême », aucun débit")
+
+        # ---- cas difficile
+        c.get_by_test_id("hard-case").click()
+        hc = c.get_by_test_id("hard-case-results")
+        expect(hc).to_be_visible(timeout=15_000)
+        decisions = hc.locator("[data-decision]").evaluate_all("els => els.map(e => e.dataset.decision)")
+        assert len(decisions) == 8 and decisions[-1] in ("REVIEW", "BLOCK"), decisions
+        assert sum(d != "AUTHORIZE" for d in decisions) >= 4, decisions
+        expect(hc).to_contain_text("appareil")
+        shot(c, "05_cas_difficile")
+        step(f"cas difficile : {decisions}")
+
+        # ---- analyste
+        an.goto(a.base + "/analyste")
+        an.get_by_test_id(f"login-{ANALYST}").click()
+        expect(an.get_by_test_id("bucket-confirmed")).to_be_visible()
+        an.goto(a.base + "/analyste/file")
+        rows = an.get_by_test_id("queue").locator("tbody tr")
+        expect(rows.first).to_be_visible()
+        n_alerts = rows.count()
+        assert n_alerts >= 1 + sum(d != "AUTHORIZE" for d in decisions), n_alerts
+        shot(an, "06_file_de_revue")
+        an.get_by_test_id("queue").locator("tbody tr").first.locator("a").click()   # REVIEW en tête
+        expect(an.get_by_test_id("reasons")).to_be_visible()
+        shot(an, "07_detail_alerte")
+        an.get_by_test_id("v-legit").click()
+        expect(an.get_by_test_id("verdict-msg")).to_contain_text("Aucun solde")
+        an.goto(a.base + "/analyste/file")
+        an.get_by_test_id("queue").locator("tbody tr").first.locator("a").click()
+        an.get_by_test_id("v-fraud").click()
+        expect(an.get_by_test_id("verdict-msg")).to_contain_text("Fraude confirmée")
+        an.goto(a.base + "/analyste")
+        expect(an.get_by_test_id("bucket-confirmed")).to_contain_text("1")
+        expect(an.get_by_test_id("bucket-false")).to_contain_text("1")
+        pend = an.get_by_test_id("bucket-pending").locator(".text-3xl").inner_text()
+        assert int(pend) == n_alerts - 2, (pend, n_alerts)
+        shot(an, "08_rapports")
+        step("analyste : 1 fausse alerte + 1 fraude confirmée, rapports séparés, reste en attente")
+
+        an.goto(a.base + "/analyste/modele")
+        expect(an.get_by_test_id("synthetic-warning")).to_be_visible()
+        expect(an.get_by_test_id("pr-curve").locator("svg path.recharts-curve").first).to_be_visible()
+        expect(an.get_by_test_id("confusion")).to_be_visible()
+        expect(an.get_by_test_id("families")).to_contain_text("Trajet impossible")
+        shot(an, "09_modele")
+        an.goto(a.base + "/analyste/transactions")
+        expect(an.get_by_test_id("tx-table").locator("tbody tr").first).to_be_visible()
+        an.goto(a.base + "/analyste/audit")
+        expect(an.locator("td", has_text="ANALYST_VERDICT").first).to_be_visible()
+        step("analyste : modèle (courbe PR, matrice), transactions, journal")
+
+        # ---- Lab : rejeu, candidat, contrôle, promotion humaine, retour arrière
+        an.goto(a.base + "/analyste/lab")
+        expect(an.get_by_test_id("lab-prod")).to_contain_text("qrs-xgboost-v1")
+        an.get_by_test_id("lab-scenario").select_option("rafale_lente")
+        an.get_by_test_id("lab-run").click()
+        expect(an.get_by_test_id("lab-row-production")).to_be_visible(timeout=90_000)
+        expect(an.get_by_test_id("error-analysis")).to_be_visible()
+        expect(an.get_by_test_id("gate")).to_have_count(0)            # sans candidat : rien à promouvoir
+        step("Lab : scénario « rafale lente » rejoué, analyse d'erreurs affichée")
+        an.get_by_test_id("lab-scenario").select_option("reference")
+        an.get_by_test_id("use-candidate").check()
+        an.get_by_test_id("cand-review_threshold").fill("0.1")
+        an.get_by_test_id("cand-block_threshold").fill("0.5")
+        an.get_by_test_id("rule-MULE_FANIN").uncheck()
+        an.get_by_test_id("rule-AMOUNT_EXTREME").uncheck()
+        an.get_by_test_id("lab-run").click()
+        expect(an.get_by_test_id("lab-row-candidat")).to_be_visible(timeout=90_000)
+        expect(an.get_by_test_id("gate")).to_contain_text("réussi")
+        expect(an.get_by_test_id("promote")).to_be_disabled()         # nom + confirmation obligatoires
+        an.get_by_test_id("approver").fill("Amina B.")
+        expect(an.get_by_test_id("promote")).to_be_disabled()
+        an.get_by_test_id("confirm-promo").check()
+        an.get_by_test_id("promote").click()
+        expect(an.get_by_test_id("promoted")).to_contain_text("lab")
+        expect(an.get_by_test_id("lab-prod")).to_contain_text("dérivé de qrs-xgboost-v1")
+        expect(an.get_by_test_id("robustness")).to_be_visible()
+        shot(an, "10_lab")
+        an.goto(a.base + "/analyste/modele")
+        expect(an.get_by_test_id("prod-differs")).to_contain_text("Amina B.")
+        step("Lab : candidat contrôlé puis promu après validation humaine (Amina B.)")
+        an.goto(a.base + "/analyste/lab")
+        an.get_by_placeholder("Nom de la personne qui valide").first.fill("Amina B.")
+        an.get_by_test_id("restore-qrs-xgboost-v1").click()
+        expect(an.get_by_test_id("lab-prod")).not_to_contain_text("dérivé", timeout=10_000)
+        step("Lab : retour à qrs-xgboost-v1")
+
+        # ---- rôle : le client ne voit pas les pages analyste
+        c.goto(a.base + "/analyste/file")
+        expect(c.get_by_text("Connexion requise")).to_be_visible()
+        step("client sur une page analyste : connexion analyste exigée")
+        browser.close()
+
+    real_errors = [e for e in errors if "401" not in e and "403" not in e and "409" not in e]
+    if real_errors:
+        print("ERREURS NAVIGATEUR :", *real_errors, sep="\n  ")
+        return 1
+    print("E2E OK — aucune erreur JavaScript")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -115,6 +115,18 @@ def validate_dataset(tx, labels, merchants, users, cfg: C.SimConfig | None = Non
 
     # ---- fraude ----
     add("is_fraud_binaire", labels["is_fraud"].isin([0, 1]).all())
+    fam = labels["fraud_family"].fillna("")
+    add("famille_ssi_fraude", ((labels["is_fraud"] == 1) == (fam != "")).all())
+    hl = labels["hard_legit_type"].fillna("")
+    add("legitime_difficile_jamais_fraude", (labels.loc[hl != "", "is_fraud"] == 0).all())
+    from sim.fraud_holdout_families import HOLDOUT_FAMILIES
+    hold = labels[fam.isin(HOLDOUT_FAMILIES)]
+    add("familles_reservees_uniquement_en_test", hold["split"].eq("test").all(),
+        hold["split"].value_counts().to_dict())
+    if "created_at" in merchants and len(tx):
+        first = tx.groupby("merchant_id")["timestamp"].min()
+        created = merchants.set_index("merchant_id")["created_at"].reindex(first.index)
+        add("commercants_crees_avant_leur_premier_paiement", (created < first).all())
     rates = labels.groupby("split")["is_fraud"].mean().round(4).to_dict()
     if fraud_rate_range is None:
         add("taux_fraude_par_split_(info)", True, rates)

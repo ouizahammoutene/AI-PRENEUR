@@ -1,0 +1,14 @@
+# Fins de ligne : LF dans le depot et a l'extraction (identiques sous Windows et Linux,
+# ce qui garde les empreintes SHA-256 du manifeste valides partout).
+* text=auto eol=lf
+
+# Scripts Windows : CRLF obligatoire (cmd.exe gere mal goto/labels en LF).
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binaires : jamais convertis.
+*.joblib binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary

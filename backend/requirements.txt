@@ -1,8 +1,11 @@
 fastapi>=0.110
 uvicorn[standard]>=0.29
 pydantic>=2.6
-sqlalchemy>=2.0
 numpy
 pandas
+scikit-learn>=1.3
+xgboost>=3.1   # 3.0.x et 2.x donnent d'autres predictions avec ce modele (verifie)
+joblib
 httpx
 pytest
+# Acces SQL : sqlite3 de la bibliotheque standard (SQLAlchemy retire en Phase 1, cf. docs/CONTRAT.md §4.8)
