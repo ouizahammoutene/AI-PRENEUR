@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# Secrets et base locale (recreee par seed_demo.py)
+.env
+*.db
+*.sqlite3
+
+# Documents officiels fournis par les organisateurs (ne pas republier)
+data/external/*.pdf
+
+# OS / editeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
