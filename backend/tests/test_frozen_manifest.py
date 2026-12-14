@@ -30,3 +30,16 @@ def test_immutable_file_unchanged(rel):
     assert hashlib.sha256(p.read_bytes()).hexdigest() == MANIFEST["immuables"][rel], (
         f"{rel} a changé depuis le gel : le dataset ou le modèle n'est plus celui des métriques publiées")
 
+
+
+def test_retained_guardrails_still_in_production():
+    """La configuration décidée par l'équipe (3 garde-fous bloquants) doit rester active. Échoue si un
+    réentraînement ou une promotion a écrasé models/production.json (section "configurations")."""
+    from engine import model_io
+    g = MANIFEST["garde_fous_retenus"]
+    assert g["regles_bloquantes"] == ["AMOUNT_EXTREME", "BENEFICIARY_MISMATCH", "NEW_DEVICE_BURST"]
+    prod = model_io.load_production()
+    assert prod["version"] == g["version"], "le modèle de production n'est plus qrs-xgboost-v1"
+    assert sorted(prod["floor_rules"]) == g["regles_bloquantes"], (
+        f"garde-fous de production {sorted(prod['floor_rules'])} au lieu de {g['regles_bloquantes']} : "
+        "models/production.json a été écrasé (réentraînement ou promotion) ; restaurer depuis Git")

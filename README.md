@@ -1,6 +1,7 @@
 # QR Sentinel
 
-> **Démarrer seul sous Windows : lire `docs/GUIDE_WINDOWS.md`.** Démo : `docs/DEMO_SCRIPT.md`.
+> **Démarrer seul sous Windows : lire `docs/GUIDE_WINDOWS.md`.** Démo : `docs/DEMO_SCRIPT.md`. Plan B : `docs/DEMO_PLAN_B.md`.
+> Questions du jury : `presentation/jury_15_questions.md`. Checklist Windows : `docs/CHECKLIST_WINDOWS.md`.
 > Raccourci : `scripts\demarrage_rapide.bat` (installe, prépare, lance http://localhost:8000).
 
 Prototype de paiement QR instantané avec détection de fraude intégrée — hackathon
@@ -21,7 +22,7 @@ Depuis la racine du projet :
 
 ```bat
 scripts\install_backend.bat     :: crée .venv, installe, crée la base de démo (historique décalé à hier)
-scripts\run_tests.bat           :: tests backend (pytest) : 119 passed attendus
+scripts\run_tests.bat           :: tests backend (pytest) : 120 passed attendus
 scripts\diagnostic.bat          :: versions + auto-contrôle du modèle sur cette machine
 scripts\start_demo.bat          :: API + interface sur http://localhost:8000 (ouvre le navigateur)
 ```

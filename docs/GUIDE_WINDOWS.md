@@ -59,9 +59,9 @@ prépare le Lab (≈ 1 min) et lance la démo dans le navigateur.
 ```bat
 scripts\run_tests.bat
 ```
-Résultat attendu (≈ 30 à 90 s) : **`119 passed`**. Quelques avertissements (`InconsistentVersionWarning`,
+Résultat attendu (≈ 30 à 90 s) : **`120 passed`**. Quelques avertissements (`InconsistentVersionWarning`,
 `StarletteDeprecationWarning`, message XGBoost sur un « serialized model ») peuvent apparaître : ils
-sont sans effet tant que les 119 tests passent.
+sont sans effet tant que les 120 tests passent.
 
 Si `test_lab_replay_reproduces_published_production_metrics` ou `test_run_and_promotion_flow`
 échouent, le modèle ne donne pas les mêmes scores sur votre machine. **Ne pas réentraîner** :
@@ -163,7 +163,7 @@ Le déroulé minute par minute est dans `docs/DEMO_SCRIPT.md`.
 | `backend\sim\` | générateur de données synthétiques et familles de fraude |
 | `backend\lab\` | Lab : scénarios, rejeu, contrôle, promotion |
 | `backend\scripts\` | seed, entraînement, Lab, trafic de démo, cas difficile |
-| `backend\tests\` | 119 tests automatiques |
+| `backend\tests\` | 120 tests automatiques |
 | `frontend\src\` | interface React ; `frontend\dist\` = version compilée servie par le backend |
 | `data\raw\` | dataset synthétique (CSV) ; `labels.csv` n'est jamais lu par le moteur |
 | `models\` | modèle de production, baseline, métriques, registre |

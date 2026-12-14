@@ -1,7 +1,7 @@
 {
  "description": "Empreintes SHA-256 du dataset synthetique et du modele v1 figes (QR Sentinel).",
- "genere_le": "2026-12-14T23:54:36+01:00",
- "raison": "v1.1 : garde-fous decides par l'equipe (A + AMOUNT_EXTREME) ecrits dans models/production.json ; modele, seuils, dataset et metrics_v1.json inchanges",
+ "genere_le": "2026-12-15T00:09:28+01:00",
+ "raison": "Ajout de garde_fous_retenus (3 regles bloquantes v1.1 et comptes de test attendus) ; aucun fichier de models/ ni data/ modifie",
  "immuables": {
   "data/raw/labels.csv": "acb08b26e4df65b444ebe9ec8a550a3505c249b026fafbe30f0fb047519f5b4a",
   "data/raw/merchants.csv": "94fa016baeb63cc6c8173854f418310a0dffb078978ff54aa1f4d8a74925ddb6",
@@ -15,5 +15,20 @@
  "etat_initial_modifiable": {
   "models/production.json": "067bb4d6493e69217a2922fc4f03d5e13b80511ed83288f679636699568df5e9",
   "models/registry.json": "e81fb9e5d3e5756480ec093948cffa0f477212885df9deb56de2bf4fea6d7fd6"
+ },
+ "garde_fous_retenus": {
+  "version": "qrs-xgboost-v1",
+  "configuration": "v1.1 : garde-fous A + AMOUNT_EXTREME (MULE_FANIN en signal non bloquant)",
+  "regles_bloquantes": [
+   "AMOUNT_EXTREME",
+   "BENEFICIARY_MISMATCH",
+   "NEW_DEVICE_BURST"
+  ],
+  "test_attendu": {
+   "fraudes_signalees": 313,
+   "legitimes_signales_a_tort": 22,
+   "legitimes_autorises": 18227,
+   "fraudes_manquees": 63
+  }
  }
 }

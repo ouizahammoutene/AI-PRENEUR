@@ -9,6 +9,8 @@ le test tests/test_frozen_manifest.py échoue tant que le manifeste ne correspon
   Vérifiés strictement par les tests.
 - "etat_initial_modifiable" : models/production.json et models/registry.json, qui changent
   légitimement lors d'une promotion dans le Lab. Enregistrés pour information (diagnostic).
+- "garde_fous_retenus" : les règles bloquantes décidées par l'équipe et les comptes de test attendus
+  (TP, FP, TN, FN) ; un test échoue si la production ne les utilise plus.
 """
 from __future__ import annotations
 
@@ -39,7 +41,18 @@ def collect() -> dict:
         for p in files:
             imm[p.relative_to(ROOT).as_posix()] = sha256(p)
     mut = {m: sha256(ROOT / m) for m in MUTABLE if (ROOT / m).exists()}
-    return {"immuables": imm, "etat_initial_modifiable": mut}
+    out = {"immuables": imm, "etat_initial_modifiable": mut}
+    # Garde-fous bloquants retenus par l'équipe (production.json, "configurations") : vérifiés par
+    # tests/test_frozen_manifest.py et par scripts/check_model.py (diagnostic).
+    ptr = json.loads((ROOT / "models" / "production.json").read_text(encoding="utf-8"))
+    conf = ptr.get("configurations", {}).get(ptr["version"])
+    if conf:
+        out["garde_fous_retenus"] = {"version": ptr["version"], "configuration": conf["nom"],
+                                     "regles_bloquantes": sorted(conf["floor_rules"]),
+                                     "test_attendu": {k: conf["metriques"]["systeme"]["test"][k] for k in
+                                                      ("fraudes_signalees", "legitimes_signales_a_tort",
+                                                       "legitimes_autorises", "fraudes_manquees")}}
+    return out
 
 
 def main(argv=None) -> int:
