@@ -106,8 +106,8 @@ Trois notions séparées, jamais confondues : **décision du moteur** (`payments
    du paiement → alerte si REVIEW/BLOCK → audit. Toute erreur → rollback complet.
 8. **Stack de repli retenue en Phase 1** (SQLAlchemy non installable dans l'environnement de
    développement) : tout l'accès SQL passe par `sqlite3` (bibliothèque standard) dans
-   **un seul module** `backend/app/db.py`. SQLAlchemy est retiré de `requirements.txt` ;
-   `app/orm_models.py` reste vide. Connexion avec `isolation_level=None` (aucune transaction
+   **un seul module** `backend/app/db.py`. SQLAlchemy est retiré de `requirements.txt`.
+   Connexion avec `isolation_level=None` (aucune transaction
    implicite du driver) ; chaque écriture métier passe par `db.immediate(conn)` :
    `BEGIN IMMEDIATE` … `COMMIT`, `ROLLBACK` sur toute exception. Une connexion par requête
    HTTP (et par thread), mode WAL, `busy_timeout` 15 s. L'état du moteur (historique payeur,
