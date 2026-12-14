@@ -37,7 +37,8 @@ scripts\install_frontend.bat    :: recompile frontend\dist (Node.js requis)
 scripts\start_backend.bat + scripts\start_dev_frontend.bat   :: mode développement (Vite, port 5173)
 scripts\train_model.bat         :: ré-entraîne — uniquement sur décision : dataset et modèle sont figés
 scripts\regenerate_data.bat     :: régénère le dataset synthétique (graine 42)
-scripts\run_e2e.bat             :: test de bout en bout dans un navigateur (Playwright)
+scripts\run_e2e.bat             :: test de bout en bout ISOLÉ (copies de la base et de models\)
+python e2e\rehearsal_demo.py    :: répétition chronométrée de docs\DEMO_SCRIPT.md (copies)
 ```
 
 ## Scénario de démonstration (≈ 5 min)

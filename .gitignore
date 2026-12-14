@@ -21,6 +21,7 @@ node_modules/
 # Caches et sorties regenerables
 data/processed/lab/
 e2e/captures/
+e2e/captures_repetition/
 
 # Documents officiels fournis par les organisateurs (ne pas republier)
 data/external/*.pdf
