@@ -38,7 +38,8 @@ git remote -v
 Attendu :
 - `git status` : `On branch qr-sentinel-v1` et `nothing to commit, working tree clean`.
 - `git log --oneline -8` : les commits listés dans la livraison, le plus récent en haut.
-- `git tag` : `base-origine`, `p0-gel`, `p0-stable`, `sauvegarde-pc-a8f6c17`, `v1-ref`.
+- `git tag` : `base-origine`, `p0-gel`, `p0-stable`, `p1-analyse`, `p1-avant-regles`, `p1-docs`,
+  `p1-garde-fous`, `p1-stable`, `sauvegarde-pc-a8f6c17`, `v1-ref` (ordre alphabétique).
 - `git branch` : `main` et `* qr-sentinel-v1`.
 - `git remote -v` : `origin  https://github.com/ouizahammoutene/AI-PRENEUR.git` (fetch et push).
 
@@ -55,11 +56,13 @@ conforme ; sinon copie-moi les sorties.
 
 ```bat
 git push -u origin qr-sentinel-v1
-git push origin base-origine v1-ref p0-gel p0-stable
+git push origin base-origine v1-ref p0-gel p0-stable p1-analyse p1-avant-regles p1-garde-fous p1-docs p1-stable
 ```
 
-- Ne pousse **pas** `sauvegarde-pc-a8f6c17` sauf décision d'équipe (il ne contient que les CSV
-  d'origine sans fraude). N'utilise **jamais** `git push --tags` (il pousserait tous les tags).
+- `sauvegarde-pc-a8f6c17` : contenu vérifié en lecture seule — uniquement les 4 CSV du jeu v1 d'origine
+  (110 725 transactions, 0 fraude), identiques aux CSV du ZIP d'origine aux fins de ligne près, aucun code.
+  Rien d'unique à perdre. Ne le pousse **que si l'équipe le décide** (`git push origin sauvegarde-pc-a8f6c17`) :
+  il ajouterait ces gros CSV à GitHub. N'utilise **jamais** `git push --tags` (il pousserait tous les tags).
 - N'utilise **jamais** `--force`, et ne pousse jamais sur `main`.
 
 ## 6. Ouvrir une Pull Request (plutôt que fusionner directement)
