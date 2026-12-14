@@ -61,9 +61,12 @@ Deux producteurs : `OfflineStateBuilder` (mémoire, parcours chronologique) et
 | AMOUNT_UNUSUAL | ≥ 10 × le montant habituel ET ≥ 10 000 DZD (sinon) | REVIEW |
 | MULE_FANIN | commerçant créé il y a < 14 jours ET ≥ 10 payeurs distincts en 24 h | REVIEW |
 
-**Garde-fous** (imposent leur plancher en production) : règles dont la précision en validation
-est ≥ 0,5 sur au moins 5 déclenchements, plus la règle de **politique** AMOUNT_EXTREME (examen
-humain imposé, coût publié). Les autres règles sont affichées comme **signaux non bloquants**.
+**Garde-fous** (imposent leur plancher en production). À l'entraînement, le critère automatique était :
+précision en validation ≥ 0,5 sur au moins 5 déclenchements, plus la règle de **politique** AMOUNT_EXTREME.
+**Production v1.1 (décision d'équipe, `docs/ANALYSE_GARDE_FOUS.md`)** : garde-fous BENEFICIARY_MISMATCH,
+NEW_DEVICE_BURST et AMOUNT_EXTREME (garde-fou métier, aucune fraude détectée sur nos données) ;
+MULE_FANIN devient un signal non bloquant (30 fausses alertes de test, aucune fraude en plus). Les règles
+non bloquantes sont affichées comme **signaux** (« Signal (non bloquant) : … »).
 La liste retenue est enregistrée dans le modèle (`floor_rules`) et dans `docs/METRICS.md`.
 
 ## Décision

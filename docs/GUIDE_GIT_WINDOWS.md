@@ -48,7 +48,7 @@ ligne), **ne rien committer** : copie-moi la sortie.
 ## 4. Tester AVANT de publier
 
 Suivre `docs/CHECKLIST_WINDOWS.md` : `scripts\install_backend.bat`, `scripts\run_tests.bat`
-(attendu `114 passed`), `scripts\diagnostic.bat`, `scripts\start_demo.bat`. Ne publie que si tout est
+(attendu `119 passed`), `scripts\diagnostic.bat`, `scripts\start_demo.bat`. Ne publie que si tout est
 conforme ; sinon copie-moi les sorties.
 
 ## 5. Publier sur une NOUVELLE branche (jamais sur main, jamais --force)

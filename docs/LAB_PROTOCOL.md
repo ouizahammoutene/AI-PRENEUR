@@ -40,19 +40,22 @@ pour les quatre systèmes.
 | trajet_impossible_appareil_connu | famille jamais vue, sans le signal « nouvel appareil » |
 | qr_dynamique_altere | famille jamais vue : seul le bénéficiaire change |
 
-## Résultats obtenus (exécution du 14/12/2026, rappel — fausses alertes entre parenthèses)
+## Résultats obtenus (production v1.1, exécution du 15/12/2026, rappel — fausses alertes entre parenthèses)
 
-| Scénario | Règles seules | HGB | XGBoost seul | Production |
+Les attaques détectées et le détail sont dans `docs/METRICS.md` (section Lab).
+
+| Scénario | Règles seules | HGB | XGBoost seul | Production v1.1 |
 |---|---|---|---|---|
-| Référence | 0,831 (397) | 0,858 (21) | 0,872 (19) | 0,872 (54) |
-| Rafale lente | 0,437 (388) | 0,401 (21) | 0,458 (20) | **0,754** (55) |
-| Rafale micro | 0,600 (389) | 0,830 (21) | 0,845 (19) | 0,845 (54) |
-| Mule discrète | 0,000 (388) | 1,000 (21) | 1,000 (19) | 1,000 (54) |
-| Montant modéré | 0,124 (389) | 0,181 (21) | 0,105 (19) | **0,105** (54) |
-| Trajet impossible, appareil habituel | 0,826 (398) | 0,140 (21) | 0,070 (19) | **0,070** (54) |
-| QR dynamique altéré | 1,000 (388) | 1,000 (21) | 1,000 (19) | 1,000 (54) |
+| Référence | 0,831 (397) | 0,858 (21) | 0,872 (19) | 0,872 (24) |
+| Rafale lente | 0,437 (388) | 0,401 (21) | 0,458 (20) | **0,754** (25) |
+| Rafale micro | 0,600 (389) | 0,830 (21) | 0,845 (19) | 0,845 (24) |
+| Mule discrète | 0,000 (388) | 1,000 (21) | 1,000 (19) | 1,000 (24) |
+| Montant modéré | 0,124 (389) | 0,181 (21) | 0,105 (19) | **0,105** (24) |
+| Trajet impossible, appareil habituel | 0,826 (398) | 0,140 (21) | 0,070 (19) | **0,070** (24) |
+| QR dynamique altéré | 1,000 (388) | 1,000 (21) | 1,000 (19) | 1,000 (24) |
 
-Lecture : la règle « rafale » rend la production robuste au ralentissement de la rafale ; le modèle
+Lecture : la règle « rafale » aide sur la rafale ralentie (par transaction 0,458 → 0,754 ; par attaque 36/40 → 40/40),
+mais ce scénario est construit à la limite de la règle : ce n'est pas une preuve de robustesse générale ; le modèle
 est aveugle aux montants modérément inhabituels et au trajet impossible depuis l'appareil habituel
 (la règle trajet impossible les attrape mais avec beaucoup de fausses alertes, à cause d'un défaut
 du générateur légitime). Chiffres synthétiques, une seule graine.

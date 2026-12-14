@@ -81,5 +81,12 @@ le pipeline hors ligne. Sans ce décalage, les features « dernières 24 h » se
 - **Défaut du générateur légitime** : un paiement chez un commerçant d'une autre wilaya place le
   payeur à la position du commerçant sans temps de trajet. Cela crée de faux « trajets
   impossibles » légitimes et rend la règle correspondante très bruitée (voir `docs/METRICS.md`).
-- Effectifs faibles par famille en validation et en test (3 attaques de mule en test).
+- **Fuite indirecte « distance au commerçant »** : le générateur place toujours le payeur légitime à moins de
+  0,71 km du commerçant, alors que les 314 transactions de mule (`mule_fanin`, 20,6 % de toutes les fraudes)
+  sont toutes au-delà (victimes d'autres wilayas). La feature `dist_payer_merchant_km` sépare donc parfaitement
+  cette famille : sa détection à 100 % mesure un artefact, pas une capacité. Corriger exige de régénérer les
+  données (positions légitimes réalistes) et de réentraîner : non fait, le dataset est figé
+  (`MANIFEST_SHA256.json`). Chiffres : `docs/METRICS.md`, section fuite.
+- Effectifs faibles par famille en validation et en test (3 attaques de mule et 5 de QR statique détourné en
+  test) : aucune conclusion par famille en dessous de 10 attaques.
 - Une seule graine ; les fraudes sont des mécanismes simplifiés, sans adaptation de l'attaquant.

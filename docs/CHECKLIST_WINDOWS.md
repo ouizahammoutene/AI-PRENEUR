@@ -9,7 +9,7 @@ Si une sortie diffère de l'attendu, **arrête-toi** et colle-la-moi avant de co
 |---|---|---|---|
 | 1 | `python --version` | `Python 3.10.x` à `3.13.x` | la ligne |
 | 2 | `scripts\install_backend.bat` | « Auto-contrôle du modèle : OK », puis « Installation terminée » | les 30 dernières lignes ; **tout** s'il affiche ÉCHEC ou ERREUR |
-| 3 | `scripts\run_tests.bat` | dernière ligne : `114 passed` (des avertissements sont normaux) | la dernière ligne ; en cas d'échec, tout le bloc `FAILURES` |
+| 3 | `scripts\run_tests.bat` | dernière ligne : `119 passed` (des avertissements sont normaux) | la dernière ligne ; en cas d'échec, tout le bloc `FAILURES` |
 | 4 | `scripts\diagnostic.bat` | « Auto-contrôle du modèle : OK », « fichiers figés modifiés : aucun », « production / registre : état initial » | toute la sortie (versions comprises) |
 | 5 | `scripts\start_demo.bat` | le navigateur s'ouvre sur http://localhost:8000 ; la fenêtre affiche `Uvicorn running on http://127.0.0.1:8000` | une capture d'écran de la page d'accueil, ou toute erreur affichée |
 | 6 | (dans le navigateur) parcours rapide : commerçant M00248 → 1850 → client P00404 → Confirmer | « Autorisé » | la décision affichée |
