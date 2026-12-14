@@ -1,25 +1,41 @@
-# Checklist Windows — à exécuter sur ton PC, sorties à me coller
+# Checklist Windows finale (1 page) — à exécuter sur ton PC, sorties à me coller
 
-Ces commandes ne peuvent pas être exécutées sous Linux par l'assistant : leur résultat sous
-Windows est **[IMPOSSIBLE ICI]** tant que tu ne m'as pas collé les sorties. Fais-les dans un
-**nouveau dossier** (voir `docs/GUIDE_GIT_WINDOWS.md`), dans l'Invite de commandes (`cmd`).
-Si une sortie diffère de l'attendu, **arrête-toi** et colle-la-moi avant de continuer.
+Résultats sous Windows : **[IMPOSSIBLE ICI]** tant que tu ne m'as pas collé les sorties. Travaille dans un
+**nouveau dossier** (`docs/GUIDE_GIT_WINDOWS.md`), dans l'Invite de commandes (`cmd`), depuis la racine du
+projet. **Si une sortie diffère de l'attendu : arrête-toi et colle-la-moi.**
 
-| # | Commande (depuis la racine du projet) | Résultat attendu | À me coller |
+| # | Commande | Attendu | À me coller |
 |---|---|---|---|
-| 1 | `python --version` | `Python 3.10.x` à `3.13.x` | la ligne |
-| 2 | `scripts\install_backend.bat` | « Auto-contrôle du modèle : OK », puis « Installation terminée » | les 30 dernières lignes ; **tout** s'il affiche ÉCHEC ou ERREUR |
-| 3 | `scripts\run_tests.bat` | dernière ligne : `119 passed` (des avertissements sont normaux) | la dernière ligne ; en cas d'échec, tout le bloc `FAILURES` |
-| 4 | `scripts\diagnostic.bat` | « Auto-contrôle du modèle : OK », « fichiers figés modifiés : aucun », « production / registre : état initial » | toute la sortie (versions comprises) |
-| 5 | `scripts\start_demo.bat` | le navigateur s'ouvre sur http://localhost:8000 ; la fenêtre affiche `Uvicorn running on http://127.0.0.1:8000` | une capture d'écran de la page d'accueil, ou toute erreur affichée |
-| 6 | (dans le navigateur) parcours rapide : commerçant M00248 → 1850 → client P00404 → Confirmer | « Autorisé » | la décision affichée |
-| 7 | (optionnel) `scripts\run_e2e.bat` dans une **autre** fenêtre | `E2E OK` puis `models/ réel : INCHANGÉ` | les 15 dernières lignes |
+| 1 | `git status` puis `git log --oneline -3` | `working tree clean` ; en haut, le dernier commit de la livraison | les lignes |
+| 2 | `python --version` | `Python 3.10.x` à `3.13.x` | la ligne |
+| 3 | `scripts\install_backend.bat` | « Auto-contrôle du modèle : OK », bloc « Configuration de production » avec `-> OK` et `comparaison: identique`, puis « Installation terminée » et l'encadré « NE PAS lancer train_model.bat » | les 40 dernières lignes ; **tout** s'il y a ATTENTION, ÉCHEC ou ERREUR |
+| 4 | `scripts\run_tests.bat` | dernière ligne `120 passed` (avertissements normaux) | la dernière ligne ; en cas d'échec, tout le bloc `FAILURES` |
+| 5 | `scripts\diagnostic.bat` (≈ 15 s) | voir l'encadré ci-dessous | **toute** la sortie |
+| 6 | `scripts\start_demo.bat` | page http://localhost:8000 ; en-tête « QR Sentinel — premier module de BANK SENTINEL » | une capture d'écran ou l'erreur |
+| 7 | Navigateur : commerçant M00248 → 1850 → client P00404 → Confirmer | « Autorisé » | la décision |
+| 8 | Navigateur : analyste A0001 → Detection Engine → Modèle | ligne « XGBoost + 3 garde-fous (production) » : 313 fraudes signalées, 22 légitimes signalés à tort | une capture |
+| 9 | (optionnel) `scripts\run_e2e.bat` dans une **autre** fenêtre | `E2E OK`, puis `models/ réel : INCHANGÉ` | les 15 dernières lignes |
 
-Points de vigilance :
-- Étape 2 : si « Auto-contrôle du modèle : ÉCHEC » apparaît, c'est le cas déjà vu (342 au lieu de 313).
-  **Ne réentraîne pas** : colle la sortie de l'étape 4, on diagnostique ensemble.
-- Étape 3 : `test_frozen_manifest` ou `test_dataset_contract` en échec = un fichier figé a changé
-  (extraction incomplète, antivirus, fins de ligne). Colle le message exact.
-- Opérations destructrices : `reset_demo.bat` et `demarrage_rapide.bat` **recréent la base** (les
-  paiements et verdicts de démo sont perdus) ; `train_model.bat` et `regenerate_data.bat` **cassent le
-  gel** : ne les lance pas sans décision.
+**Sortie attendue de l'étape 5 (diagnostic)** — valeurs obtenues sous Linux [EXÉC] :
+```
+Auto-contrôle du modèle : OK          ecart_max: 0.0   decisions_changees: 0
+fichiers figés modifiés: aucun        production / registre: état initial
+garde-fous bloquants: AMOUNT_EXTREME, BENEFICIARY_MISMATCH, NEW_DEVICE_BURST -> OK
+test recalculé ici: TP=313 FP=22 TN=18227 FN=63
+test publié (Linux): TP=313 FP=22 TN=18227 FN=63      comparaison: identique
+```
+
+**Si Windows donne un autre résultat (comme l'ancien « 342 contre 313 »)** : le diagnostic l'affiche au
+lieu de le cacher — `test recalculé ici: TP=…` diffère, `comparaison: DIFFÉRENT`, code de sortie 1.
+L'installation affiche ATTENTION et **continue** (rien n'est réentraîné). `run_tests.bat` échoue alors
+surtout sur `test_lab_replay_reproduces_published_production_metrics` (comptes recalculés ≠ publiés).
+Lecture rapide :
+- `ecart_max` > 0 → le modèle ne redonne pas ses scores sur ta machine (versions de XGBoost, pandas, numpy) ;
+- `ecart_max` = 0 mais comptes différents → règles ou données (vérifier « fichiers figés modifiés ») ;
+- `garde-fous … DIFFÉRENTS` → `models\production.json` a été écrasé : `git checkout -- models` le restaure.
+**Ne réentraîne pas.** Colle-moi : la sortie complète du diagnostic (versions comprises) et le bloc
+`FAILURES` de `run_tests.bat`.
+
+**Opérations destructrices** : `reset_demo.bat` et `demarrage_rapide.bat` recréent la base de démo
+(paiements et verdicts de démo perdus) ; `train_model.bat` (demande maintenant de taper `REENTRAINER`) et
+`regenerate_data.bat` **cassent le gel** et peuvent écraser la configuration v1.1 : jamais sans décision.

@@ -8,7 +8,7 @@ tags locaux, historique. Rien n'a été publié sur GitHub : c'est toi qui publi
 Copie ton dossier actuel `C:\Users\MicroMedia\Desktop\fraude` vers
 `C:\Users\MicroMedia\Desktop\fraude_SAUVEGARDE` (clic droit → Copier, puis Coller). Il contient ton
 commit local **`a8f6c17` (« save baseline »)**, absent de GitHub : ne le supprime pas. Il est aussi
-conservé dans la livraison sous le tag `sauvegarde-pc-a8f6c17`.
+conservé dans la livraison sous le tag `sauvegarde-pc-a8f6c17` (local seulement, à ne pas publier).
 
 ## 1. Extraire le ZIP dans un NOUVEAU dossier
 
@@ -39,7 +39,7 @@ Attendu :
 - `git status` : `On branch qr-sentinel-v1` et `nothing to commit, working tree clean`.
 - `git log --oneline -8` : les commits listés dans la livraison, le plus récent en haut.
 - `git tag` : `base-origine`, `p0-gel`, `p0-stable`, `p1-analyse`, `p1-avant-regles`, `p1-docs`,
-  `p1-garde-fous`, `p1-stable`, `sauvegarde-pc-a8f6c17`, `v1-ref` (ordre alphabétique).
+  `p1-final`, `p1-garde-fous`, `p1-stable`, `sauvegarde-pc-a8f6c17`, `v1-ref` (ordre alphabétique).
 - `git branch` : `main` et `* qr-sentinel-v1`.
 - `git remote -v` : `origin  https://github.com/ouizahammoutene/AI-PRENEUR.git` (fetch et push).
 
@@ -49,20 +49,19 @@ ligne), **ne rien committer** : copie-moi la sortie.
 ## 4. Tester AVANT de publier
 
 Suivre `docs/CHECKLIST_WINDOWS.md` : `scripts\install_backend.bat`, `scripts\run_tests.bat`
-(attendu `119 passed`), `scripts\diagnostic.bat`, `scripts\start_demo.bat`. Ne publie que si tout est
+(attendu `120 passed`), `scripts\diagnostic.bat`, `scripts\start_demo.bat`. Ne publie que si tout est
 conforme ; sinon copie-moi les sorties.
 
 ## 5. Publier sur une NOUVELLE branche (jamais sur main, jamais --force)
 
 ```bat
 git push -u origin qr-sentinel-v1
-git push origin base-origine v1-ref p0-gel p0-stable p1-analyse p1-avant-regles p1-garde-fous p1-docs p1-stable
+git push origin base-origine v1-ref p0-gel p0-stable p1-analyse p1-avant-regles p1-garde-fous p1-docs p1-stable p1-final
 ```
 
-- `sauvegarde-pc-a8f6c17` : contenu vérifié en lecture seule — uniquement les 4 CSV du jeu v1 d'origine
-  (110 725 transactions, 0 fraude), identiques aux CSV du ZIP d'origine aux fins de ligne près, aucun code.
-  Rien d'unique à perdre. Ne le pousse **que si l'équipe le décide** (`git push origin sauvegarde-pc-a8f6c17`) :
-  il ajouterait ces gros CSV à GitHub. N'utilise **jamais** `git push --tags` (il pousserait tous les tags).
+- **Ne pousse PAS `sauvegarde-pc-a8f6c17`** (décision d'équipe) : il reste uniquement en local. Contenu vérifié
+  en lecture seule : les 4 CSV du jeu v1 d'origine (110 725 transactions, 0 fraude), sans code.
+  N'utilise **jamais** `git push --tags` (il pousserait tous les tags).
 - N'utilise **jamais** `--force`, et ne pousse jamais sur `main`.
 
 ## 6. Ouvrir une Pull Request (plutôt que fusionner directement)
