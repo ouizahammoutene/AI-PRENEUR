@@ -21,7 +21,7 @@ Depuis la racine du projet :
 
 ```bat
 scripts\install_backend.bat     :: crée .venv, installe, crée la base de démo (historique décalé à hier)
-scripts\run_tests.bat           :: tests backend (pytest) : 94 passed attendus
+scripts\run_tests.bat           :: tests backend (pytest) : 114 passed attendus
 scripts\diagnostic.bat          :: versions + auto-contrôle du modèle sur cette machine
 scripts\start_demo.bat          :: API + interface sur http://localhost:8000 (ouvre le navigateur)
 ```
@@ -35,7 +35,7 @@ scripts\demo_traffic.bat        :: remplit le tableau de bord par le vrai flux d
 scripts\start_demo_reseau.bat   :: démo accessible au téléphone sur le même Wi-Fi (scan du QR)
 scripts\install_frontend.bat    :: recompile frontend\dist (Node.js requis)
 scripts\start_backend.bat + scripts\start_dev_frontend.bat   :: mode développement (Vite, port 5173)
-scripts\train_model.bat         :: ré-entraîne le modèle (promotion = votre nom)
+scripts\train_model.bat         :: ré-entraîne — uniquement sur décision : dataset et modèle sont figés
 scripts\regenerate_data.bat     :: régénère le dataset synthétique (graine 42)
 scripts\run_e2e.bat             :: test de bout en bout dans un navigateur (Playwright)
 ```

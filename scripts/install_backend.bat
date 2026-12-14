@@ -31,15 +31,9 @@ if errorlevel 1 goto :retrain
 goto :seed
 :retrain
 echo.
-echo [QR Sentinel] Le modele fourni ne redonne pas les memes scores avec vos versions de bibliotheques.
-echo Il faut le reentrainer localement, meme recette, environ 15 secondes.
-set /p NOM=Nom de la personne qui valide ce reentrainement, vide pour passer : 
-if "%NOM%"=="" goto :skipretrain
-python -m scripts.train_v1 --promote-by "%NOM% - reentrainement local" || goto :err
-python -m scripts.check_model || goto :err
-goto :seed
-:skipretrain
-echo [QR Sentinel] ATTENTION : reentrainement ignore. Lancer plus tard scripts\train_model.bat.
+echo [QR Sentinel] ATTENTION : le modele fourni ne redonne pas les memes scores sur cette machine.
+echo Le dataset et le modele sont FIGES : NE PAS reentrainer sans decision de l equipe.
+echo Copier la sortie de scripts\diagnostic.bat et l envoyer pour diagnostic. L installation continue.
 :seed
 python -m scripts.seed_demo || goto :err
 echo.

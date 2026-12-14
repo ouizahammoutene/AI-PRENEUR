@@ -36,11 +36,11 @@ réinstaller depuis python.org en cochant « Add python.exe to PATH ».
 
    **Auto-contrôle du modèle** : le script recalcule 2 000 transactions de référence et vérifie que
    le modèle fourni redonne exactement les scores de l'entraînement. Si vos versions de bibliothèques
-   (ou Windows) donnent d'autres scores, il affiche « Auto-contrôle du modèle : ÉCHEC » et propose de
-   **réentraîner localement** (même recette, ≈ 15 s) : tapez votre nom et Entrée. C'est normal et
-   sans risque ; les chiffres de `docs\METRICS.md` et de la page Modèle sont alors recalculés sur
-   votre machine et peuvent différer légèrement de ceux du ZIP (ex. 304 au lieu de 313 fraudes
-   signalées). **Pour la présentation, utilisez les chiffres de la page Modèle.**
+   (ou Windows) donnent d'autres scores, il affiche « Auto-contrôle du modèle : ÉCHEC », puis un
+   avertissement, et **continue sans réentraîner** : le dataset et le modèle sont **figés**
+   (`MANIFEST_SHA256.json`) pour que les chiffres publiés restent valides. Dans ce cas, copiez la
+   sortie de `scripts\diagnostic.bat` et envoyez-la : un réentraînement n'est fait que sur décision
+   de l'équipe.
 3. Fin attendue :
    ```
    Base créée : ...\backend\qr_sentinel.db
@@ -59,18 +59,16 @@ prépare le Lab (≈ 1 min) et lance la démo dans le navigateur.
 ```bat
 scripts\run_tests.bat
 ```
-Résultat attendu (≈ 30 à 90 s) : **`94 passed`**. Quelques avertissements (`InconsistentVersionWarning`,
+Résultat attendu (≈ 30 à 90 s) : **`114 passed`**. Quelques avertissements (`InconsistentVersionWarning`,
 `StarletteDeprecationWarning`, message XGBoost sur un « serialized model ») peuvent apparaître : ils
-sont sans effet tant que les 94 tests passent.
+sont sans effet tant que les 114 tests passent.
 
 Si `test_lab_replay_reproduces_published_production_metrics` ou `test_run_and_promotion_flow`
-échouent, le modèle ne donne pas les mêmes scores sur votre machine :
-```bat
-scripts\diagnostic.bat      :: affiche vos versions et le résultat de l'auto-contrôle
-scripts\train_model.bat     :: réentraîne localement (tapez votre nom), ≈ 15 s
-scripts\reset_demo.bat      :: recharge le registre des modèles dans la base
-scripts\run_tests.bat       :: doit maintenant afficher 94 passed
-```
+échouent, le modèle ne donne pas les mêmes scores sur votre machine. **Ne pas réentraîner** :
+lancer `scripts\diagnostic.bat` et envoyer sa sortie avec celle de `run_tests.bat`.
+Si `test_frozen_manifest.py` ou `test_dataset_contract.py` échouent, un CSV ou un fichier modèle a
+été modifié depuis le gel : récupérer les fichiers d'origine (ZIP ou Git) plutôt que de
+régénérer.
 
 Ce que couvrent les tests (fichiers dans `backend\tests\`) :
 
@@ -165,7 +163,7 @@ Le déroulé minute par minute est dans `docs/DEMO_SCRIPT.md`.
 | `backend\sim\` | générateur de données synthétiques et familles de fraude |
 | `backend\lab\` | Lab : scénarios, rejeu, contrôle, promotion |
 | `backend\scripts\` | seed, entraînement, Lab, trafic de démo, cas difficile |
-| `backend\tests\` | 94 tests automatiques |
+| `backend\tests\` | 114 tests automatiques |
 | `frontend\src\` | interface React ; `frontend\dist\` = version compilée servie par le backend |
 | `data\raw\` | dataset synthétique (CSV) ; `labels.csv` n'est jamais lu par le moteur |
 | `models\` | modèle de production, baseline, métriques, registre |
@@ -178,7 +176,7 @@ Le déroulé minute par minute est dans `docs/DEMO_SCRIPT.md`.
 
 ```bat
 scripts\diagnostic.bat         :: versions installées + auto-contrôle du modèle (à m'envoyer en cas de souci)
-scripts\train_model.bat        :: ré-entraîne (≈ 15 s) ; demande le nom du validateur pour promouvoir
+scripts\train_model.bat        :: ré-entraîne (≈ 15 s) — UNIQUEMENT sur décision de l'équipe : casse le gel
 scripts\reset_demo.bat         :: indispensable ensuite pour recharger le registre dans la base
 scripts\regenerate_data.bat    :: régénère les CSV (identiques : graine 42) + 33 contrôles
 scripts\start_backend.bat      :: API seule avec rechargement automatique (développement)
@@ -195,7 +193,7 @@ légèrement : `docs\METRICS.md` est régénéré automatiquement par le script.
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
-| Tests du Lab en échec, chiffres différents (ex. 342 au lieu de 313) | Le modèle fourni ne redonne pas les mêmes scores avec vos versions | `scripts\diagnostic.bat` puis `scripts\train_model.bat`, `reset_demo.bat`, `run_tests.bat` |
+| Tests du Lab en échec, chiffres différents (ex. 342 au lieu de 313) | Le modèle fourni ne redonne pas les mêmes scores avec vos versions | `scripts\diagnostic.bat` et envoyer la sortie ; ne pas réentraîner (modèle figé) |
 | `Python introuvable` | Python absent ou pas dans le PATH | Réinstaller Python 3.12 en cochant « Add python.exe to PATH », rouvrir `cmd` |
 | `Version de Python non supportee` | Python 3.9 ou 3.14 | Installer Python 3.12 |
 | Échec de `pip install` (proxy, réseau) | Pas d'accès à pypi.org | Changer de réseau (partage de connexion du téléphone) et relancer `install_backend.bat` |

@@ -3,10 +3,12 @@
 Si ce test échoue après une régénération ou une modification des CSV, c'est VOULU : le modèle,
 les métriques (docs/METRICS.md), les captures et le script de démo correspondent à ce dataset
 précis. Toute régénération doit être décidée explicitement (puis réentraîner et mettre à jour
-les empreintes ci-dessous et le manifeste).
+le manifeste avec scripts/make_manifest.py).
 """
 import hashlib
+import json
 import re
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -24,12 +26,9 @@ COLUMNS = {
     "users.csv": ["payer_id", "home_wilaya", "account_created_at"],
 }
 ROWS = {"transactions.csv": 113_217, "labels.csv": 113_217, "merchants.csv": 320, "users.csv": 2_000}
-SHA256 = {
-    "transactions.csv": "646079edf787db0ffc859a35593832cbe181184da180d1611f33858ba5058904",
-    "labels.csv": "acb08b26e4df65b444ebe9ec8a550a3505c249b026fafbe30f0fb047519f5b4a",
-    "merchants.csv": "94fa016baeb63cc6c8173854f418310a0dffb078978ff54aa1f4d8a74925ddb6",
-    "users.csv": "ed138946b8dd49b35f948acbe0a1ffa0abb8e26cd18f430b8f6e4e440d6d5ac4",
-}
+# Empreintes lues dans le manifeste figé (une seule source de vérité : MANIFEST_SHA256.json).
+_MANIFEST = json.loads((Path(__file__).resolve().parents[2] / "MANIFEST_SHA256.json").read_text(encoding="utf-8"))
+SHA256 = {name: _MANIFEST["immuables"][f"data/raw/{name}"] for name in COLUMNS}
 TS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+01:00$")
 
 
