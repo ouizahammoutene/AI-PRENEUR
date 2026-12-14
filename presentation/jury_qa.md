@@ -15,9 +15,10 @@ validation, 0 sur 5 en test) : nous ne le présentons pas comme performant. Il n
 sociale ; il signale un paiement atypique.
 
 **Vous aviez 52 fausses alertes, pourquoi 22 maintenant ?** Après analyse (`docs/ANALYSE_GARDE_FOUS.md`),
-l'équipe a retiré la règle « mule » des garde-fous bloquants : elle ajoutait 30 fausses alertes (nouveaux
-commerces populaires) sans attraper une fraude de plus, sur le test comme dans les 7 scénarios du Lab. Elle
-reste affichée comme signal d'enquête. Modèle et seuils inchangés, rien n'a été réentraîné.
+nous avons retiré le pouvoir de bloquer d'une règle qui déclenchait trop de fausses alertes (MULE_FANIN : précision de 73 % en validation, 30 fausses alertes de test).
+Ses 30 fausses alertes visaient des nouveaux commerces populaires ; sur le test comme dans les 7 scénarios du
+Lab, le rappel est resté identique sans elle. Elle reste affichée comme signal d'enquête. Modèle et seuils
+inchangés, rien n'a été réentraîné. Chiffres sur données synthétiques.
 
 **Alors à quoi servent les garde-fous ?** Sur le test, à rien de mesurable en rappel : ils rendent le blocage
 lisible (bénéficiaire différent du QR, rafale depuis un appareil neuf). Le seul gain mesuré est la rafale
