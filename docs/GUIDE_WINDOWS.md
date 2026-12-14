@@ -144,13 +144,15 @@ Le déroulé minute par minute est dans `docs/DEMO_SCRIPT.md`.
 
 ## 6. Test de bout en bout dans un navigateur (optionnel)
 
-1. Fenêtre 1 : `scripts\reset_demo.bat` puis `scripts\start_demo.bat`.
-2. Fenêtre 2 : `scripts\run_e2e.bat` (la première fois, il télécharge Playwright + Chromium,
-   ≈ 150 Mo).
-3. Attendu : une série de `✓` puis `E2E OK — aucune erreur JavaScript`. Les captures d'écran
-   sont écrites dans `e2e\captures\`.
-4. Ce test fait une promotion dans le Lab puis **restaure** `qrs-xgboost-v1` : la production finit
-   dans son état d'origine. Refaire `reset_demo.bat` avant une présentation.
+1. Lancer `scripts\run_e2e.bat` (inutile de démarrer la démo avant ; la première fois, il
+   télécharge Playwright + Chromium, ≈ 150 Mo). Arrêter `start_demo.bat` n'est pas nécessaire :
+   le test utilise son propre serveur sur le port **8765**.
+2. Le test est **isolé** : il crée une base neuve et une copie de `models\` dans un dossier
+   temporaire, y fait une promotion de démonstration dans le Lab (validateur fictif
+   « Test E2E (automatique) ») puis la restaure. **Votre base et votre dossier `models\` ne sont
+   jamais modifiés** : l'empreinte de `models\` est vérifiée avant et après.
+3. Attendu : une série de `✓`, `E2E OK — aucune erreur JavaScript`, puis
+   `[E2E isolé] models/ réel : INCHANGÉ`. Les captures d'écran sont écrites dans `e2e\captures\`.
 
 ---
 

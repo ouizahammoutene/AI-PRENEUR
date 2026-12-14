@@ -1,8 +1,9 @@
 """Test de bout en bout dans un vrai navigateur (Playwright + Chrome/Chromium).
 
-Prérequis : serveur lancé (scripts\\start_demo.bat) sur une base neuve, puis
+NE PAS lancer directement contre la vraie base : utiliser e2e/run_isolated.py (scripts\\run_e2e.bat),
+qui démarre un serveur dédié sur des COPIES de la base et de models/ (le Lab y promeut un modèle).
     pip install playwright && python -m playwright install chromium
-    python e2e/e2e_demo.py [--base http://127.0.0.1:8000] [--shots dossier]
+    python e2e/run_isolated.py
 
 Parcours : commerçant crée une demande -> QR -> client ouvre le lien, choisit les signaux,
 confirme -> AUTHORIZE (soldes) ; 60 000 DZD -> REVIEW ; lien réutilisé -> refusé ; cas difficile
@@ -18,6 +19,7 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 PAYER, MERCHANT, ANALYST = "P00404", "M00248", "A0001"
+APPROVER = "Test E2E (automatique)"  # validateur FICTIF : à n'utiliser que sur des copies (run_isolated.py)
 
 
 def money(text: str) -> int:
@@ -186,7 +188,7 @@ def main(argv=None) -> int:
         expect(an.get_by_test_id("lab-row-candidat")).to_be_visible(timeout=90_000)
         expect(an.get_by_test_id("gate")).to_contain_text("réussi")
         expect(an.get_by_test_id("promote")).to_be_disabled()         # nom + confirmation obligatoires
-        an.get_by_test_id("approver").fill("Amina B.")
+        an.get_by_test_id("approver").fill(APPROVER)
         expect(an.get_by_test_id("promote")).to_be_disabled()
         an.get_by_test_id("confirm-promo").check()
         an.get_by_test_id("promote").click()
@@ -195,10 +197,10 @@ def main(argv=None) -> int:
         expect(an.get_by_test_id("robustness")).to_be_visible()
         shot(an, "10_lab")
         an.goto(a.base + "/analyste/modele")
-        expect(an.get_by_test_id("prod-differs")).to_contain_text("Amina B.")
-        step("Lab : candidat contrôlé puis promu après validation humaine (Amina B.)")
+        expect(an.get_by_test_id("prod-differs")).to_contain_text(APPROVER)
+        step(f"Lab : candidat contrôlé puis promu (validateur fictif « {APPROVER} », sur copie)")
         an.goto(a.base + "/analyste/lab")
-        an.get_by_placeholder("Nom de la personne qui valide").first.fill("Amina B.")
+        an.get_by_placeholder("Nom de la personne qui valide").first.fill(APPROVER)
         an.get_by_test_id("restore-qrs-xgboost-v1").click()
         expect(an.get_by_test_id("lab-prod")).not_to_contain_text("dérivé", timeout=10_000)
         step("Lab : retour à qrs-xgboost-v1")
