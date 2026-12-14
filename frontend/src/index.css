@@ -1,6 +1,4 @@
 @import "tailwindcss";
-/* dist/ est versionné (démo sans Node.js) : Tailwind ne doit pas analyser le code compilé. */
-@source not "../dist";
 
 @theme {
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
