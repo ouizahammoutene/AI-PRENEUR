@@ -23,7 +23,7 @@ function DashboardInner() {
   const sim = r.simule.fraudes_confirmees.total + r.simule.fausses_alertes.total;
   return (
     <div className="space-y-6">
-      <PageTitle title="Tableau de bord et rapports" sub={<>{r.definitions.regle} Les verdicts proviennent de décisions humaines ; les verdicts simulés sont comptés à part.</>} />
+      <PageTitle title="Investigation Center — tableau de bord et rapports" sub={<>{r.definitions.regle} Les verdicts proviennent de décisions humaines ; les verdicts simulés sont comptés à part.</>} />
       <section>
         <h2 className="mb-2 text-sm font-semibold text-slate-500 uppercase">Paiements en direct (démo)</h2>
         <div className="grid gap-4 sm:grid-cols-4">

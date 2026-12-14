@@ -46,7 +46,8 @@ export default function Home() {
   return (
     <div className="space-y-6">
       <div className="card bg-gradient-to-br from-brand-900 to-brand-700 text-white">
-        <h1 className="text-2xl font-bold">Paiement QR instantané, avec détection de fraude intégrée</h1>
+        <div className="text-xs font-semibold tracking-wide text-white/70 uppercase">QR Sentinel · premier module de BANK SENTINEL</div>
+        <h1 className="mt-1 text-2xl font-bold">Paiement QR instantané, avec détection de fraude intégrée</h1>
         <p className="mt-2 max-w-3xl text-sm text-white/85">
           Le commerçant crée une demande, le client scanne le QR et confirme, le serveur relit montant et commerçant,
           le moteur décide <strong>Autoriser / Examiner / Bloquer</strong>. Seul un paiement autorisé déplace de l'argent

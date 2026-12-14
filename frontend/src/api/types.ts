@@ -86,14 +86,16 @@ export interface ModelMetrics {
   metrics: {
     version: string; backend: string; production_system: string; genere_le: string; avertissement: string;
     donnees: { transactions: number; fraudes: number; par_split: Record<string, { transactions: number; fraudes: number }>; familles_reservees_au_test: string[] };
-    regles: { garde_fous: string[]; regles_de_politique: string[]; critere: string;
+    regles: { garde_fous: string[]; regles_de_politique: string[]; critere: string; garde_fous_initiaux?: string[]; signaux_non_bloquants?: string[];
       stats_validation: Record<string, { declenchements: number; fraudes: number; precision: number | null }>;
       stats_test: Record<string, { declenchements: number; fraudes: number; precision: number | null }> };
     systemes: Record<string, SystemMetrics>;
     points_de_fonctionnement_test: { seuil_review: number; fraudes_signalees: number; fraudes_manquees: number; legitimes_signales_a_tort: number; precision: number; rappel: number; retenu: boolean }[];
     analyse_erreurs: { fausses_alertes_par_regle: Record<string, number>; fraudes_manquees_par_famille: Record<string, number> };
+    systeme_initial?: string;
+    configuration?: { nom: string; version: string; decision: { decide_par: string; date: string; raison: string; analyse: string; modele_reentraine: boolean; seuils_modifies: boolean } };
   };
-  registry: { version: string; path: string; status: string; approved_by: string | null; approved_at: string | null; metrics: Record<string, number> }[];
+  registry: { version: string; path: string; status: string; approved_by: string | null; approved_at: string | null; metrics: Record<string, number>; configuration?: string }[];
 }
 
 export interface LabScenario { name: string; label: string; description: string; counts: Record<string, number> }

@@ -44,7 +44,8 @@ export const FAMILY_FR: Record<string, string> = {
 };
 export const SYSTEM_FR: Record<string, string> = {
   regles_seules: "Règles seules (baseline)", hgb_seul: "HistGradientBoosting (baseline ML)",
-  xgboost_seul: "XGBoost seul", xgboost_plus_regles: "XGBoost + garde-fous (production)",
+  xgboost_seul: "XGBoost seul", xgboost_plus_regles: "XGBoost + 4 garde-fous (config. initiale)",
+  xgboost_plus_garde_fous: "XGBoost + 3 garde-fous (production)",
   hgb_plus_regles: "HistGradientBoosting + garde-fous (production)",
   production: "Production actuelle", candidat: "Candidat (Lab)",
 };

@@ -162,12 +162,22 @@ def main(argv=None) -> int:
         expect(an.get_by_test_id("pr-curve").locator("svg path.recharts-curve").first).to_be_visible()
         expect(an.get_by_test_id("confusion")).to_be_visible()
         expect(an.get_by_test_id("families")).to_contain_text("Trajet impossible")
+        expect(an.get_by_test_id("brand")).to_contain_text("premier module de BANK SENTINEL")
+        for g in ("Investigation Center", "Detection Engine", "Fraud Intelligence Lab"):
+            expect(an.get_by_test_id(f"nav-{g}")).to_be_visible()
+        expect(an.get_by_test_id("configuration")).to_contain_text("non réentraîné")
+        sim = an.get_by_test_id("cost-simulator")
+        expect(sim).to_contain_text("illustratif, données synthétiques")
+        expect(sim).to_contain_text("ni un gain ni une économie réels")
         shot(an, "09_modele")
+        an.get_by_test_id("cost-example").click()
+        last = an.get_by_test_id("cost-table").locator("tbody tr").first.locator("td").last
+        expect(last).not_to_have_text("—")
         an.goto(a.base + "/analyste/transactions")
         expect(an.get_by_test_id("tx-table").locator("tbody tr").first).to_be_visible()
         an.goto(a.base + "/analyste/audit")
         expect(an.locator("td", has_text="ANALYST_VERDICT").first).to_be_visible()
-        step("analyste : modèle (courbe PR, matrice), transactions, journal")
+        step("analyste : modèle (courbe PR, matrice, configuration v1.1, simulateur illustratif), menus BANK SENTINEL, transactions, journal")
 
         # ---- Lab : rejeu, candidat, contrôle, promotion humaine, retour arrière
         an.goto(a.base + "/analyste/lab")

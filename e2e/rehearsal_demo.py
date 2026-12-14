@@ -176,11 +176,11 @@ def main(argv=None) -> int:
                 expect(row).to_have_count(1)
                 cells = [x.strip() for x in row.locator("td").all_inner_texts()]
                 prec, rec, tp, fp = num_fr(cells[1]), num_fr(cells[2]), int(num_fr(cells[4])), int(num_fr(cells[5]))
-                assert (tp, fp) == (313, 52), (tp, fp)
-                assert round(prec, 2) == 0.86 and round(rec, 2) == 0.83, (prec, rec)
+                assert (tp, fp) == (313, 22), (tp, fp)
+                assert round(prec, 2) == 0.93 and round(rec, 2) == 0.83, (prec, rec)
                 expect(an.get_by_test_id("pr-curve").locator("svg path.recharts-curve").first).to_be_visible()
                 expect(an.get_by_test_id("confusion")).to_be_visible()
-                return f"écran : TP {tp}, FP {fp}, précision {cells[1]}, rappel {cells[2]} (script : 313, 52, 0,86, 0,83)"
+                return f"écran : TP {tp}, FP {fp}, précision {cells[1]}, rappel {cells[2]} (script : 313, 22, 0,93, 0,83)"
             step("4:40", "Modèle : tableau, courbe PR, matrice", s10)
 
             def s11():
