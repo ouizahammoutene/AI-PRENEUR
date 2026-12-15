@@ -9,13 +9,16 @@ Source de vérité : `backend/engine/contract.py` (pydantic, sans FastAPI : impo
 | transaction_id | str | unique |
 | timestamp | datetime | heure du paiement (Africa/Algiers) |
 | payer_id, merchant_id | str | |
-| amount_dzd | float | > 0 |
+| amount_centimes | int strict | > 0, centimes de DZD (1 DZD = 100). Propriété dérivée `amount_dzd` (float) pour les features uniquement. Changé en Phase 1 (était `amount_dzd: float`). |
 | qr_type | `static` \| `dynamic` | |
 | qr_age_s | float, optionnel | délai génération → paiement (QR dynamique) |
 | device_id, device_os | str, optionnel | |
 | payer_lat/lon, merchant_lat/lon | float, optionnel | |
 | merchant_category | str, optionnel | |
 | qr_beneficiary_id | str, optionnel | bénéficiaire encodé dans le QR (détection de mismatch) |
+| merchant_account_id | str, optionnel | compte enregistré du commerçant (`merchants.registered_account_id`) |
+
+Correspondance avec les colonnes des CSV : voir `docs/CONTRAT.md` §2.
 
 ## Sortie : ScoreResult
 

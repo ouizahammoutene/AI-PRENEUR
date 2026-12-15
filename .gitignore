@@ -7,13 +7,21 @@ venv/
 .ipynb_checkpoints/
 
 # Node / frontend
+# frontend/dist est VERSIONNE : la demo doit tourner sans Node.js.
 node_modules/
-frontend/dist/
+*.tsbuildinfo
 
 # Secrets et base locale (recreee par seed_demo.py)
 .env
 *.db
+*.db-wal
+*.db-shm
 *.sqlite3
+
+# Caches et sorties regenerables
+data/processed/lab/
+e2e/captures/
+e2e/captures_repetition/
 
 # Documents officiels fournis par les organisateurs (ne pas republier)
 data/external/*.pdf

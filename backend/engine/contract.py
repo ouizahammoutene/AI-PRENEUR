@@ -36,7 +36,7 @@ class Transaction(BaseModel):
     timestamp: datetime
     payer_id: str
     merchant_id: str
-    amount_dzd: float = Field(gt=0)
+    amount_centimes: int = Field(gt=0, strict=True)  # centimes de DZD, entier (jamais float)
     qr_type: QRType
     qr_age_s: Optional[float] = Field(default=None, ge=0)  # dynamique seulement
     device_id: Optional[str] = None
@@ -47,6 +47,12 @@ class Transaction(BaseModel):
     merchant_lon: Optional[float] = None
     merchant_category: Optional[str] = None
     qr_beneficiary_id: Optional[str] = None  # beneficiaire encode dans le QR (mismatch)
+    merchant_account_id: Optional[str] = None  # compte enregistre du commercant (merchants.csv)
+
+    @property
+    def amount_dzd(self) -> float:
+        """Montant en DZD, pour les FEATURES uniquement (jamais pour l'argent)."""
+        return self.amount_centimes / 100
 
 
 class Reason(BaseModel):

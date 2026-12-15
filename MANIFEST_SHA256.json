@@ -1,0 +1,34 @@
+{
+ "description": "Empreintes SHA-256 du dataset synthetique et du modele v1 figes (QR Sentinel).",
+ "genere_le": "2026-12-15T00:09:28+01:00",
+ "raison": "Ajout de garde_fous_retenus (3 regles bloquantes v1.1 et comptes de test attendus) ; aucun fichier de models/ ni data/ modifie",
+ "immuables": {
+  "data/raw/labels.csv": "acb08b26e4df65b444ebe9ec8a550a3505c249b026fafbe30f0fb047519f5b4a",
+  "data/raw/merchants.csv": "94fa016baeb63cc6c8173854f418310a0dffb078978ff54aa1f4d8a74925ddb6",
+  "data/raw/transactions.csv": "646079edf787db0ffc859a35593832cbe181184da180d1611f33858ba5058904",
+  "data/raw/users.csv": "ed138946b8dd49b35f948acbe0a1ffa0abb8e26cd18f430b8f6e4e440d6d5ac4",
+  "models/qrs_xgboost_v1.joblib": "4023c72f30b1c2931ff9dd446f851f8b5a689235f2b7637563a51f5f2fde1495",
+  "models/qrs_hgb_v1_baseline.joblib": "da9b5d532a840ddb771c0637bd15a9519983bae64767e44dfd3bdd3d5bf6f50c",
+  "models/metrics_v1.json": "e1f02fb05f94bc5376e81420d20fe63ed684ae779622aec3c0ef9e6eae48c80b",
+  "models/reference_qrs-xgboost-v1.json": "4eff532344d52b8c6b8f2cc777055958e2105fb1dcc8a4c0356b6c6195cfd62d"
+ },
+ "etat_initial_modifiable": {
+  "models/production.json": "067bb4d6493e69217a2922fc4f03d5e13b80511ed83288f679636699568df5e9",
+  "models/registry.json": "e81fb9e5d3e5756480ec093948cffa0f477212885df9deb56de2bf4fea6d7fd6"
+ },
+ "garde_fous_retenus": {
+  "version": "qrs-xgboost-v1",
+  "configuration": "v1.1 : garde-fous A + AMOUNT_EXTREME (MULE_FANIN en signal non bloquant)",
+  "regles_bloquantes": [
+   "AMOUNT_EXTREME",
+   "BENEFICIARY_MISMATCH",
+   "NEW_DEVICE_BURST"
+  ],
+  "test_attendu": {
+   "fraudes_signalees": 313,
+   "legitimes_signales_a_tort": 22,
+   "legitimes_autorises": 18227,
+   "fraudes_manquees": 63
+  }
+ }
+}

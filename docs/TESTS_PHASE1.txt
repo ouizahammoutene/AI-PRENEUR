@@ -1,0 +1,49 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /home/claude/src/fraude/backend
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 38 items / 2 skipped
+
+tests/test_config.py::test_validate_config_passes PASSED                 [  2%]
+tests/test_config.py::test_calendar_lab_start_is_day_61 PASSED           [  5%]
+tests/test_config.py::test_split_covers_days_without_gap_or_overlap PASSED [  7%]
+tests/test_config.py::test_statuts_and_sources_are_consistent PASSED     [ 10%]
+tests/test_config.py::test_derived_values_match_their_inputs PASSED      [ 13%]
+tests/test_config.py::test_fraud_rate_is_flagged_as_hypothesis PASSED    [ 15%]
+tests/test_config.py::test_weekend_is_friday_saturday PASSED             [ 18%]
+tests/test_config.py::test_hour_weights_are_distributions PASSED         [ 21%]
+tests/test_config.py::test_amount_model_has_heavy_enough_tail PASSED     [ 23%]
+tests/test_config.py::test_default_density_is_documented_not_realistic PASSED [ 26%]
+tests/test_engine_decisions.py::test_stub_three_decisions_in_centimes[100000-AUTHORIZE] PASSED [ 28%]
+tests/test_engine_decisions.py::test_stub_three_decisions_in_centimes[2500000-REVIEW] PASSED [ 31%]
+tests/test_engine_decisions.py::test_stub_three_decisions_in_centimes[15000000-BLOCK] PASSED [ 34%]
+tests/test_engine_decisions.py::test_amount_must_be_positive_int[1000.5] PASSED [ 36%]
+tests/test_engine_decisions.py::test_amount_must_be_positive_int[1000.0] PASSED [ 39%]
+tests/test_engine_decisions.py::test_amount_must_be_positive_int[1000] PASSED [ 42%]
+tests/test_engine_decisions.py::test_amount_must_be_positive_int[0] PASSED [ 44%]
+tests/test_engine_decisions.py::test_amount_must_be_positive_int[-1] PASSED [ 47%]
+tests/test_engine_decisions.py::test_amount_dzd_is_derived_for_features_only PASSED [ 50%]
+tests/test_payment_security.py::test_authorize_moves_money_and_ledger_sums_to_zero PASSED [ 52%]
+tests/test_payment_security.py::test_review_and_block_move_no_balance[25000-REVIEW-HELD_REVIEW] PASSED [ 55%]
+tests/test_payment_security.py::test_review_and_block_move_no_balance[150000-BLOCK-BLOCKED] PASSED [ 57%]
+tests/test_payment_security.py::test_token_replay_rejected PASSED        [ 60%]
+tests/test_payment_security.py::test_expired_token_rejected PASSED       [ 63%]
+tests/test_payment_security.py::test_unknown_token_404 PASSED            [ 65%]
+tests/test_payment_security.py::test_forged_client_fields_ignored PASSED [ 68%]
+tests/test_payment_security.py::test_non_integer_amount_refused PASSED   [ 71%]
+tests/test_payment_security.py::test_qr_age_computed_server_side PASSED  [ 73%]
+tests/test_payment_security.py::test_same_idempotency_key_same_response PASSED [ 76%]
+tests/test_payment_security.py::test_idempotency_unique_constraint_in_schema PASSED [ 78%]
+tests/test_payment_security.py::test_concurrent_confirmations_single_debit PASSED [ 81%]
+tests/test_payment_security.py::test_concurrent_same_key_single_payment PASSED [ 84%]
+tests/test_payment_security.py::test_insufficient_funds PASSED           [ 86%]
+tests/test_payment_security.py::test_roles_403_and_401 PASSED            [ 89%]
+tests/test_payment_security.py::test_rollback_on_failure_mid_transfer PASSED [ 92%]
+tests/test_payment_security.py::test_engine_state_read_from_db_in_same_transaction PASSED [ 94%]
+tests/test_payment_security.py::test_hard_case_runs_through_real_flow PASSED [ 97%]
+tests/test_payment_security.py::test_merchant_cannot_see_other_merchant_request PASSED [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_api_payment_flow.py:10: FastAPI non installé : test HTTP à lancer sur la machine de dev
+SKIPPED [1] tests/test_api_smoke.py:4: FastAPI non installé : test HTTP à lancer sur la machine de dev
+======================== 38 passed, 2 skipped in 3.17s =========================

@@ -1,0 +1,2 @@
+Python 3.10.20 (scikit-learn 1.7.2, xgboost 3.2.0, pandas 2.3.3), environnement neuf + requirements.txt :
+94 passed, 11 warnings (InconsistentVersionWarning, sans effet : metriques publiees retrouvees a l'identique)

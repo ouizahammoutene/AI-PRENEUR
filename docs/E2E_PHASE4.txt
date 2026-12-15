@@ -1,0 +1,13 @@
+  ✓ commerçant : demande de 1 850,50 DZD, QR affiché
+  ✓ client : paiement AUTHORIZE
+  ✓ commerçant : statut « Utilisé / Payé », solde +1 850,50 DZD
+  ✓ lien déjà utilisé : paiement impossible
+  ✓ 60 000 DZD : REVIEW avec raison « Montant extrême », aucun débit
+  ✓ cas difficile : ['BLOCK', 'BLOCK', 'BLOCK', 'BLOCK', 'BLOCK', 'BLOCK', 'BLOCK', 'BLOCK']
+  ✓ analyste : 1 fausse alerte + 1 fraude confirmée, rapports séparés, reste en attente
+  ✓ analyste : modèle (courbe PR, matrice), transactions, journal
+  ✓ Lab : scénario « rafale lente » rejoué, analyse d'erreurs affichée
+  ✓ Lab : candidat contrôlé puis promu après validation humaine (Amina B.)
+  ✓ Lab : retour à qrs-xgboost-v1
+  ✓ client sur une page analyste : connexion analyste exigée
+E2E OK — aucune erreur JavaScript

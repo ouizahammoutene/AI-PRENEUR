@@ -1,0 +1,3 @@
+node_modules/
+*.tsbuildinfo
+# dist/ est VERSIONNE volontairement : la demo est servie par le backend sans Node.js.
