@@ -6,11 +6,14 @@ import AuditLog from "./pages/AuditLog";
 import Client from "./pages/Client";
 import Dashboard from "./pages/Dashboard";
 import DataCard from "./pages/DataCard";
+import DecisionPolicies from "./pages/DecisionPolicies";
 import Home from "./pages/Home";
 import Lab from "./pages/Lab";
 import Merchant from "./pages/Merchant";
 import Models from "./pages/Models";
 import Pay from "./pages/Pay";
+import Relations from "./pages/Relations";
+import RiskAnalytics from "./pages/RiskAnalytics";
 import Transactions from "./pages/Transactions";
 
 export default function App() {
@@ -27,6 +30,9 @@ export default function App() {
           <Route path="analyste/transactions" element={<Transactions />} />
           <Route path="analyste/paiements/:id" element={<AlertDetail />} />
           <Route path="analyste/modele" element={<Models />} />
+          <Route path="analyste/risques" element={<RiskAnalytics />} />
+          <Route path="analyste/graphe" element={<Relations />} />
+          <Route path="analyste/politiques" element={<DecisionPolicies />} />
           <Route path="analyste/audit" element={<AuditLog />} />
           <Route path="analyste/lab" element={<Lab />} />
           <Route path="donnees" element={<DataCard />} />

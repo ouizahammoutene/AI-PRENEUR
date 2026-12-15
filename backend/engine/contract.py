@@ -74,6 +74,10 @@ class ScoreResult(BaseModel):
     model_version: str
     review_threshold: float
     block_threshold: float
+    # Champs additifs (transparence du score, v1.1) : None si non disponibles.
+    model_proba: Optional[float] = None           # probabilité brute du modèle (avant plancher des règles)
+    rule_floor: Optional[list[str]] = None        # garde-fous qui ont imposé le plancher (vide : aucun)
+    features: Optional[dict[str, Optional[float]]] = None   # valeurs des features au moment du scoring
 
 
 class AnalystAction(BaseModel):

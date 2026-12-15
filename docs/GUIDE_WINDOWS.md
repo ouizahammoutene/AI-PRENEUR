@@ -59,9 +59,9 @@ prépare le Lab (≈ 1 min) et lance la démo dans le navigateur.
 ```bat
 scripts\run_tests.bat
 ```
-Résultat attendu (≈ 30 à 90 s) : **`120 passed`**. Quelques avertissements (`InconsistentVersionWarning`,
+Résultat attendu (≈ 30 à 90 s) : **`136 passed`**. Quelques avertissements (`InconsistentVersionWarning`,
 `StarletteDeprecationWarning`, message XGBoost sur un « serialized model ») peuvent apparaître : ils
-sont sans effet tant que les 120 tests passent.
+sont sans effet tant que les 136 tests passent.
 
 Si `test_lab_replay_reproduces_published_production_metrics` ou `test_run_and_promotion_flow`
 échouent, le modèle ne donne pas les mêmes scores sur votre machine. **Ne pas réentraîner** :
@@ -126,11 +126,11 @@ Le déroulé minute par minute est dans `docs/DEMO_SCRIPT.md`.
 | Le QR à usage unique | Rouvrir le même lien après paiement | « Ce QR n'est plus utilisable : Utilisé » |
 | L'expiration | Attendre 5 min avant de confirmer | Refus « Ce QR a expiré » |
 | Un REVIEW | Commerçant : 60000 → client P00404 confirme | REVIEW « Montant extrême », aucun débit |
-| Le cas difficile officiel | Client → Mon portefeuille → **Rejouer le cas difficile** | Rafale bloquée, raisons « N paiements en moins d'une heure depuis un appareil… » |
+| Le cas difficile officiel | Client → Mon portefeuille → **Rejouer le cas difficile** | Rafale bloquée, raisons « N tentatives de paiement en moins d'une heure depuis un appareil… » |
 | Le simulateur de signaux | Page de paiement, panneau jaune à droite | Choisir « Nouvel appareil » ou « Une autre wilaya », comparer les décisions |
 | Le solde insuffisant | Se connecter P00983 (500 DZD), payer 1 000 DZD chez M00248 | AUTHORIZE par le moteur mais « Solde insuffisant », aucun mouvement |
-| La file de revue + verdict | Analyste → File de revue → alerte → bouton de verdict | L'alerte sort de la file, le tableau de bord se met à jour |
-| Les rapports séparés | Analyste → Tableau de bord | Fraudes confirmées / fausses alertes / en attente, séparées |
+| La file d'alertes + verdict | Analyste → Investigation Center → File d'alertes → alerte → bouton de verdict | L'alerte sort de la file, la vue d'ensemble du SOC se met à jour |
+| Les rapports séparés | Analyste → 01 Security Operations Center → Vue d'ensemble | Fraudes confirmées / fausses alertes / en attente, séparées |
 | Les métriques | Analyste → Modèle | Précision, rappel, F1, courbe PR, matrice, familles, limites |
 | Le Lab | Analyste → Lab → scénario → Lancer le rejeu | Comparaison des systèmes, analyse d'erreurs, matrice de robustesse |
 | Une promotion de seuils | Lab → Référence + « Tester un candidat » (0,10 / 0,50, garde-fous bénéficiaire + rafale) | Contrôle réussi → nom + case → Promouvoir ; « Restaurer qrs-xgboost-v1 » pour revenir |
@@ -163,7 +163,7 @@ Le déroulé minute par minute est dans `docs/DEMO_SCRIPT.md`.
 | `backend\sim\` | générateur de données synthétiques et familles de fraude |
 | `backend\lab\` | Lab : scénarios, rejeu, contrôle, promotion |
 | `backend\scripts\` | seed, entraînement, Lab, trafic de démo, cas difficile |
-| `backend\tests\` | 120 tests automatiques |
+| `backend\tests\` | 136 tests automatiques |
 | `frontend\src\` | interface React ; `frontend\dist\` = version compilée servie par le backend |
 | `data\raw\` | dataset synthétique (CSV) ; `labels.csv` n'est jamais lu par le moteur |
 | `models\` | modèle de production, baseline, métriques, registre |

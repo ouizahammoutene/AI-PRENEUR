@@ -3,12 +3,39 @@ import { api } from "../api/client";
 import type { Candidate, LabMeta, LabRun, LabRuns, ModelMetrics } from "../api/types";
 import GateResult from "../components/GateResult";
 import { ErrorBox, PageTitle } from "../components/MetricCards";
+import { ErrorState, Skeleton } from "../components/ui";
+import KnownLeak from "../components/KnownLeak";
 import ScenarioResultsTable from "../components/ScenarioResultsTable";
 import ThresholdPanel from "../components/ThresholdPanel";
 import { dec, dt, dzd, FAMILY_FR, pct, RULE_FR, SYSTEM_FR } from "../lib/format";
 import { RequireRole } from "./guard";
 
 const SYS_ORDER = ["regles_seules", "hgb_seul", "xgboost_seul", "production", "candidat"];
+
+/** Verdict du scénario, en tête : règle explicite sur la part d'attaques détectées par la production
+ *  (familles injectées par le scénario). ≥ 90 % : tient · 50-90 % : partiel · < 50 % : échec. */
+function ScenarioVerdict({ rep, families, runId, createdAt, stored }: { rep: NonNullable<LabRun["report"]>; families: string[]; runId: number; createdAt: string; stored: boolean }) {
+  const prod = rep.systemes.production, xgb = rep.systemes.xgboost_seul;
+  const fams = families.filter((f) => prod.par_famille[f]);
+  const att = fams.reduce((a, f) => a + prod.par_famille[f].attaques_detectees, 0);
+  const tot = fams.reduce((a, f) => a + prod.par_famille[f].attaques, 0);
+  const attX = xgb ? fams.reduce((a, f) => a + (xgb.par_famille[f]?.attaques_detectees ?? 0), 0) : null;
+  const ratio = tot ? att / tot : 0;
+  const [label, cls] = ratio >= 0.9 ? ["La production tient", "text-emerald-700"] : ratio >= 0.5 ? ["Détection partielle", "text-amber-700"] : ["Échec de détection", "text-red-700"];
+  return (
+    <div className="card border-brand-200" data-testid="scenario-verdict">
+      <div className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">Verdict du scénario — {rep.scenario_label}</div>
+      <div className={`mt-1 text-2xl font-semibold ${cls}`}>{label}</div>
+      <p className="mt-1 text-sm text-slate-700">
+        Production : <span className="mono">{att}/{tot}</span> attaques détectées ({Math.round(ratio * 100)} %), rappel par transaction <span className="mono">{pct(prod.metriques.recall, 1)}</span>,
+        {" "}<span className="mono">{prod.metriques.legitimes_signales_a_tort}</span> fausses alertes.
+        {attX !== null && <> XGBoost seul : <span className="mono">{attX}/{tot}</span> attaques.</>}
+      </p>
+      <p className="mt-1 text-[11px] text-slate-500">Règle du verdict : ≥ 90 % des attaques détectées = tient ; 50 à 90 % = partiel ; moins de 50 % = échec. Données synthétiques, petits effectifs.
+        {stored ? ` Résultat stocké : exécution #${runId} du ${dt(createdAt)} (relancer pour recalculer).` : ` Exécution #${runId}.`}</p>
+    </div>
+  );
+}
 
 function LabInner() {
   const [meta, setMeta] = useState<LabMeta | null>(null);
@@ -22,15 +49,22 @@ function LabInner() {
   const [err, setErr] = useState<string | null>(null);
   const [restoreName, setRestoreName] = useState("");
 
-  const loadAll = async () => {
+  const [stored, setStored] = useState(false);
+  const openRun = async (id: number, isStored: boolean) => {
+    const r = await api<LabRun>(`/api/lab/runs/${id}`);
+    setRun(r); setScenario(r.scenario); setStored(isStored);
+  };
+  const loadAll = async (openLatest = false) => {
     const m = await api<LabMeta>("/api/lab/scenarios");
     setMeta(m);
-    setRuns(await api<LabRuns>("/api/lab/runs"));
+    const rs = await api<LabRuns>("/api/lab/runs");
+    setRuns(rs);
+    if (openLatest && rs.runs.length) await openRun(rs.runs[0].id, true);   // runs déjà stockés affichés par défaut
     setReg((await api<ModelMetrics>("/api/metrics/model")).registry);
     return m;
   };
   useEffect(() => {
-    loadAll().then((m) => { if (m.production) setCand({ review_threshold: +m.production.review_threshold.toFixed(2), block_threshold: +m.production.block_threshold.toFixed(2), floor_rules: m.production.floor_rules }); })
+    loadAll(true).then((m) => { if (m.production) setCand({ review_threshold: +m.production.review_threshold.toFixed(2), block_threshold: +m.production.block_threshold.toFixed(2), floor_rules: m.production.floor_rules }); })
       .catch((e) => setErr(e.message));
   }, []);
 
@@ -38,8 +72,14 @@ function LabInner() {
     setBusy(true); setErr(null);
     try {
       const r = await api<LabRun>("/api/lab/runs", { method: "POST", body: { scenario, candidate: useCand ? cand : null } });
-      setRun(r); await loadAll();
+      setRun(r); setStored(false); await loadAll();
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  };
+  const chooseScenario = async (s: string) => {
+    setScenario(s);
+    const last = runs?.runs.find((x) => x.scenario === s && !x.candidate);
+    if (last) await openRun(last.id, true).catch((e) => setErr((e as Error).message));
+    else setRun(null);
   };
   const promote = async (approved_by: string) => {
     if (!run) return;
@@ -54,7 +94,7 @@ function LabInner() {
     try { await api("/api/lab/restore", { method: "POST", body: { version, approved_by: restoreName, confirm: true } }); await loadAll(); }
     catch (e) { setErr((e as Error).message); }
   };
-  if (!meta) return <ErrorBox error={err} />;
+  if (!meta) return err ? <ErrorState error={err} /> : <Skeleton lines={6} />;
   const scn = meta.scenarios.find((s) => s.name === scenario)!;
   const rep = run?.report;
   const famSystems = rep ? SYS_ORDER.filter((k) => rep.systemes[k]) : [];
@@ -62,14 +102,15 @@ function LabInner() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title="QR Sentinel Lab" sub="Environnement d'expérimentation séparé du paiement : rejoue des scénarios de fraude sur le même pipeline que la production (mêmes features, règles et modèles, sans ré-entraînement). Rien n'est modifié en production sans validation humaine." />
-      <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900">Données synthétiques : les scénarios sont produits par notre générateur. Les résultats mesurent la robustesse face à nos hypothèses, pas face à de vrais fraudeurs.</div>
+      <PageTitle title="Fraud Intelligence Lab" sub="Notre moteur est-il fiable ? Environnement d'expérimentation séparé du paiement : rejoue des scénarios de fraude sur le même pipeline que la production (mêmes features, règles et modèles, sans ré-entraînement). Rien n'est modifié en production sans validation humaine." />
+      <KnownLeak />
+      <div className="note text-sm">Données synthétiques : les scénarios sont produits par notre générateur. Les résultats mesurent la robustesse face à nos hypothèses, pas face à de vrais fraudeurs.</div>
       <ErrorBox error={err} />
       <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
         <div className="space-y-4">
           <div className="card">
             <label className="label" htmlFor="scenario">Scénario</label>
-            <select id="scenario" className="input" value={scenario} onChange={(e) => setScenario(e.target.value)} data-testid="lab-scenario">
+            <select id="scenario" className="input" value={scenario} onChange={(e) => void chooseScenario(e.target.value)} data-testid="lab-scenario">
               {meta.scenarios.map((s) => <option key={s.name} value={s.name}>{s.label}</option>)}</select>
             <p className="mt-2 text-xs text-slate-600">{scn.description}</p>
             <p className="mt-1 text-xs text-slate-400">Attaques injectées (jours 51-60) : {Object.entries(scn.counts).map(([k, v]) => `${FAMILY_FR[k] ?? k} × ${v}`).join(", ")}</p>
@@ -96,6 +137,7 @@ function LabInner() {
         <div className="min-w-0 space-y-4">
           {!rep && <div className="card text-sm text-slate-500">Choisissez un scénario et lancez le rejeu. Les résultats précédents sont dans la matrice de robustesse ci-dessous.</div>}
           {rep && (<>
+            <ScenarioVerdict rep={rep} families={Object.keys(scn.counts)} runId={run!.id} createdAt={run!.created_at} stored={stored} />
             <div className="card overflow-x-auto">
               <h2 className="font-semibold">Exécution #{run!.id} — {rep.scenario_label}</h2>
               <p className="mb-3 text-xs text-slate-500">{rep.fraudes} fraudes sur {rep.transactions.toLocaleString("fr-FR")} paiements · {rep.avertissement}</p>
@@ -149,7 +191,7 @@ function LabInner() {
               <td className="td text-xs">{meta.scenarios.find((x) => x.name === r.scenario)?.label ?? r.scenario}</td>
               <td className="td text-xs">{r.candidate ? `REVIEW ${r.candidate.review_threshold} / BLOCK ${r.candidate.block_threshold} · ${r.candidate.floor_rules.length} garde-fous` : "—"}</td>
               <td className="td text-xs">{r.gate_passed === null ? "—" : r.gate_passed ? "réussi" : "échec"}</td><td className="td text-xs">{r.promoted_version ?? ""}</td>
-              <td className="td"><button className="text-xs text-brand-700 underline" onClick={async () => setRun(await api<LabRun>(`/api/lab/runs/${r.id}`))}>Ouvrir</button></td></tr>))}</tbody></table>
+              <td className="td"><button className="text-xs text-brand-700 underline" onClick={() => void openRun(r.id, true)}>Ouvrir</button></td></tr>))}</tbody></table>
         </div>)}
     </div>
   );

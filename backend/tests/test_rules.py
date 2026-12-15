@@ -36,7 +36,7 @@ def test_beneficiary_mismatch_blocks_with_clear_reason():
 def test_new_device_burst_review_then_block():
     assert R.rules_decision(R.evaluate(_tx(), _f(device_known=0.0, device_age_h=0.0, device_n_1h=1.0))) == Decision.AUTHORIZE
     h3 = R.evaluate(_tx(), _f(device_known=1.0, device_age_h=0.1, device_n_1h=2.0))
-    assert R.rules_decision(h3) == Decision.REVIEW and "3 paiements en moins d'une heure" in h3[0].label
+    assert R.rules_decision(h3) == Decision.REVIEW and "3 tentatives de paiement en moins d'une heure" in h3[0].label
     h5 = R.evaluate(_tx(), _f(device_known=1.0, device_age_h=0.2, device_n_1h=4.0))
     assert R.rules_decision(h5) == Decision.BLOCK
     # appareil ancien : pas de rafale « nouvel appareil »

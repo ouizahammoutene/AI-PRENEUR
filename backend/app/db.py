@@ -165,11 +165,41 @@ def connect(path: Optional[Path | str] = None) -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 15000")
     conn.execute("PRAGMA journal_mode = WAL")
+    key = str(path or config.DB_PATH)
+    if key not in _MIGRATED:      # une fois par base et par processus
+        migrate(conn)
+        _MIGRATED.add(key)
     return conn
 
 
 def init_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
+    migrate(conn)
+
+
+# Colonnes AJOUTÉES (v1.1) : additives et nullables, les anciennes lignes restent lisibles (NULL =
+# « non enregistrée »). Aucune colonne n'est supprimée ni modifiée.
+ADDED_COLUMNS = {
+    "payments": [("model_proba", "REAL"),      # probabilité brute du modèle
+                 ("rule_floor", "TEXT"),       # JSON : garde-fous ayant imposé le plancher + seuils appliqués
+                 ("features_json", "TEXT")],   # features au moment du scoring (JSON)
+}
+ADDED_INDEXES = ["CREATE INDEX IF NOT EXISTS ix_payments_created ON payments(created_at)"]
+_MIGRATED: set[str] = set()
+
+
+def migrate(conn: sqlite3.Connection) -> None:
+    """Ajouts rétro-compatibles uniquement (ALTER TABLE ... ADD COLUMN, CREATE INDEX IF NOT EXISTS)."""
+    for table, cols in ADDED_COLUMNS.items():
+        have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        if not have:
+            continue        # table pas encore créée (base vide) : init_schema s'en chargera
+        for name, typ in cols:
+            if name not in have:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {typ}")
+    if {r[1] for r in conn.execute("PRAGMA table_info(payments)")}:
+        for ddl in ADDED_INDEXES:
+            conn.execute(ddl)
 
 
 @contextmanager

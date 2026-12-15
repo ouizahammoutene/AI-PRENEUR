@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import type { TxItem } from "../api/types";
 import DecisionBadge from "../components/DecisionBadge";
 import { ErrorBox, PageTitle } from "../components/MetricCards";
+import { EmptyState, Skeleton } from "../components/ui";
 import { dt, dzd, num, STATUS_FR, VERDICT_FR } from "../lib/format";
 import { RequireRole } from "./guard";
 
@@ -35,14 +36,16 @@ function TxInner() {
       </div>
       <ErrorBox error={err} />
       <div className="card overflow-x-auto p-0">
-        <table className="w-full" data-testid="tx-table"><thead><tr><th className="th">Paiement</th><th className="th">Date</th><th className="th">Client</th><th className="th">Commerçant</th><th className="th">Montant</th><th className="th">Décision</th><th className="th">Statut</th><th className="th">Score</th><th className="th">Verdict</th></tr></thead>
+        <table className="w-full" data-testid="tx-table"><thead><tr><th className="th">Paiement</th><th className="th">Date</th><th className="th">Client</th><th className="th">Commerçant</th><th className="th">Montant</th><th className="th">Décision</th><th className="th">Statut</th><th className="th" title="max(probabilité du modèle, plancher du garde-fou) : voir le reçu de décision">Score affiché</th><th className="th">Verdict</th></tr></thead>
           <tbody>{data?.items.map((t) => (
-            <tr key={t.id} className="hover:bg-slate-50">
+            <tr key={t.id} className="hover:bg-surface-2">
               <td className="td"><Link to={`/analyste/paiements/${t.id}`} className="text-brand-700 underline">{t.id}</Link></td>
               <td className="td text-xs">{dt(t.created_at)}</td><td className="td">{t.payer_user_id}</td><td className="td text-xs">{t.merchant_name}</td>
               <td className="td tabular-nums">{dzd(t.amount_centimes)}</td><td className="td"><DecisionBadge decision={t.decision} /></td>
               <td className="td text-xs">{STATUS_FR[t.status]}</td><td className="td tabular-nums">{t.score?.toFixed(2) ?? "—"}</td>
               <td className="td text-xs">{t.verdict ? VERDICT_FR[t.verdict] : t.alert_id ? "en attente" : ""}</td></tr>))}</tbody></table>
+        {data === null && !err && <div className="p-4"><Skeleton lines={5} /></div>}
+        {data?.items.length === 0 && <div className="p-4"><EmptyState title="Aucune transaction pour ces filtres">Les paiements live apparaissent ici ; choisissez « historique » pour l'historique synthétique.</EmptyState></div>}
       </div>
       {data && <div className="mt-3 flex items-center gap-3 text-sm">
         <span>{num(data.total)} résultats · {offset + 1}–{Math.min(offset + PAGE, data.total)}</span>

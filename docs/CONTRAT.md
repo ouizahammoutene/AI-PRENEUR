@@ -242,3 +242,10 @@ gate_json, promoted_version)`. Variable d'environnement `QRS_MODELS_DIR` (dossie
 alternatif, utilisée par les tests de bout en bout). Le générateur accepte des paramètres de
 fraude ; avec les valeurs par défaut, le dataset principal est **identique octet par octet**.
 Protocole et résultats : `docs/LAB_PROTOCOL.md`.
+
+## Extension v1.1 de ScoreResult (accord de l'équipe, 15/12/2026)
+
+Champs **optionnels** ajoutés à `engine.contract.ScoreResult`, `None` par défaut, rétro-compatibles :
+`model_proba` (probabilité brute du modèle), `rule_floor` (garde-fous à l'origine du plancher),
+`features` (valeurs des features au scoring). `POST /score` les renvoie en plus. Décision, score,
+seuils et règles inchangés. Détail : `docs/DATA_CONTRACT.md`, section ScoreResult.

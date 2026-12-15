@@ -1,7 +1,7 @@
 @echo off
 setlocal
 set PYTHONUTF8=1
-REM Lance tous les tests backend (pytest). Resultat attendu : 120 passed.
+REM Lance tous les tests backend (pytest). Resultat attendu : 136 passed.
 if not exist "%~dp0\..\.venv\Scripts\activate.bat" (
   echo [QR Sentinel] Environnement absent : lancer d'abord scripts\install_backend.bat
   exit /b 1

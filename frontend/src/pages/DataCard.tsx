@@ -1,10 +1,12 @@
 import { PageTitle } from "../components/MetricCards";
+import KnownLeak from "../components/KnownLeak";
 import { FAMILY_FR } from "../lib/format";
 
 export default function DataCard() {
   return (
     <div className="max-w-3xl space-y-4">
       <PageTitle title="Données utilisées" />
+      <KnownLeak />
       <div className="card space-y-3 text-sm leading-relaxed">
         <p><strong>Toutes les données sont synthétiques.</strong> Elles ont été produites par notre générateur (dossier <code>backend/sim</code>) :
           2 000 clients, 320 commerçants, 10 wilayas, 60 jours, 113 217 paiements, dont 1,34 % de fraudes injectées. Elles ne sont ni réelles ni

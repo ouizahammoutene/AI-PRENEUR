@@ -1,0 +1,17 @@
+# Versions EXACTES testées localement (Python 3.12.13) pour le déploiement Render.
+# Épinglées car models/*.joblib et data/processed/lab/*.joblib sont des fichiers picklés :
+# une autre version de scikit-learn / pandas / xgboost peut refuser de les relire ou changer les prédictions.
+# Même contenu que requirements.txt (aucune nouvelle dépendance), sans pytest.
+fastapi==0.168.1
+starlette==1.10.0
+uvicorn[standard]==0.57.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.10.0
+xgboost==3.4.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+httpx

@@ -1,0 +1,25 @@
+# Déploiement Render (Blueprint). SQLite, aucune base externe. Données 100 % synthétiques.
+# Plan gratuit pour tester ; le jour J, changer l'instance dans le tableau de bord (Settings > Instance Type).
+services:
+  - type: web
+    name: qr-sentinel
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: qr-sentinel-v1
+    autoDeployTrigger: commit
+    buildCommand: pip install -r backend/requirements-render.txt && cd backend && python -m scripts.precompute_lab --check
+    # Base de démo recréée à chaque démarrage (disque éphémère), puis serveur API + interface (frontend/dist).
+    startCommand: mkdir -p "$(dirname "$QRS_DB_PATH")" && cd backend && python -m scripts.seed_demo --db "$QRS_DB_PATH" && QRS_PUBLIC_BASE_URL="${QRS_PUBLIC_BASE_URL:-$RENDER_EXTERNAL_URL}" exec python -m uvicorn app.main:app --host 0.0.0.0 --port "$PORT"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.13
+      - key: QRS_DB_PATH
+        value: /tmp/qrs/qr_sentinel.db
+      - key: QRS_PUBLIC_BASE_URL
+        value: ""
+      - key: QRS_DEMO_SIMULATIONS
+        value: "1"
+      - key: PYTHONUTF8
+        value: "1"

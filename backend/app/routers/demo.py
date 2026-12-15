@@ -35,6 +35,13 @@ def me(user=Depends(get_user), conn=Depends(get_conn)) -> dict:
     return auth_service.me(conn, user)
 
 
+@router.post("/demo/simulations/qr-altere")
+def simulation_qr_altere(user=Depends(get_user), conn=Depends(get_conn)) -> dict:
+    """SIMULATION étiquetée : QR dynamique dont le bénéficiaire a été remplacé. Même moteur que le vrai flux ;
+    aucune écriture de paiement, aucune statistique live. Désactivable : QRS_DEMO_SIMULATIONS=0."""
+    return demo_service.simulate_altered_qr(conn, user)
+
+
 @router.post("/demo/hard-case")
 def hard_case(body: Optional[HardCaseIn] = None, user=Depends(get_user), conn=Depends(get_conn)) -> dict:
     return demo_service.run_hard_case(conn, user, merchant_id=body.merchant_id if body else None)

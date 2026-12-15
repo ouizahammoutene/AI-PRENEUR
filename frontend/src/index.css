@@ -2,22 +2,86 @@
 /* dist/ est versionné (démo sans Node.js) : Tailwind ne doit pas analyser le code compilé. */
 @source not "../dist";
 
+/* ------------------------------------------------------------------ thème « Financial Security » (sombre)
+   Fond bleu nuit, surfaces anthracite, UN accent cyan (brand-*). Les couleurs sémantiques sont réservées
+   aux décisions : AUTHORIZE vert (emerald), REVIEW ambre (amber), BLOCK rouge (red).
+   Les échelles slate / emerald / amber / red / orange / violet sont réétalonnées pour un fond sombre :
+   les nuances claires (50-200) deviennent des fonds teintés sombres, les nuances foncées (600-950) des
+   textes clairs. Ainsi toutes les pages existantes suivent le thème sans réécriture. */
 @theme {
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --color-brand-50: #eef6ff;
-  --color-brand-100: #d9eaff;
-  --color-brand-600: #1d5fd1;
-  --color-brand-700: #184ea8;
-  --color-brand-900: #10264f;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+
+  --color-night: #070d1a;      /* fond */
+  --color-surface: #0f1729;    /* cartes */
+  --color-surface-2: #16203a;  /* survols, entêtes */
+
+  --color-slate-50: #131c31;
+  --color-slate-100: #1b2640;
+  --color-slate-200: #24324f;
+  --color-slate-300: #34445f;
+  --color-slate-400: #66768f;
+  --color-slate-500: #8a99b0;
+  --color-slate-600: #a5b2c6;
+  --color-slate-700: #c2ccdb;
+  --color-slate-800: #d9e0ea;
+  --color-slate-900: #edf1f7;
+
+  --color-brand-50: #0b2733;
+  --color-brand-100: #0e3a4a;
+  --color-brand-200: #155e75;
+  --color-brand-600: #06b6d4;
+  --color-brand-700: #22d3ee;
+  --color-brand-900: #0b1426;
+
+  --color-emerald-50: #072a20;
+  --color-emerald-100: #0a3a2b;
+  --color-emerald-200: #0f5a42;
+  --color-emerald-300: #137a59;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #34d399;
+  --color-emerald-800: #6ee7b7;
+
+  --color-amber-50: #2b2006;
+  --color-amber-100: #3d2d07;
+  --color-amber-200: #6b4f0c;
+  --color-amber-300: #8a6610;
+  --color-amber-700: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+
+  --color-red-50: #2d0f12;
+  --color-red-100: #431418;
+  --color-red-200: #6b1c22;
+  --color-red-300: #8f2830;
+  --color-red-600: #dc2626;
+  --color-red-700: #f87171;
+  --color-red-800: #fca5a5;
+
+  /* notes neutres (non sémantiques) : orange et violet ramenés vers le neutre / l'accent */
+  --color-orange-50: #131c31;
+  --color-orange-100: #1b2640;
+  --color-orange-300: #155e75;
+  --color-orange-900: #c2ccdb;
+  --color-orange-950: #d9e0ea;
+  --color-violet-50: #131c31;
+  --color-violet-300: #155e75;
+  --color-violet-700: #0e7490;
+  --color-violet-800: #155e75;
+  --color-violet-900: #c2ccdb;
 }
 
-@utility card { @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm; }
-@utility btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50; }
-@utility btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50; }
-@utility input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none; }
+@utility card { @apply rounded-xl border border-slate-200 bg-surface p-4 sm:p-5 overflow-x-auto; }
+@utility btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-night transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-surface px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50; }
+@utility input { @apply w-full rounded-lg border border-slate-300 bg-night px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none; }
 @utility label { @apply mb-1 block text-xs font-semibold tracking-wide text-slate-500 uppercase; }
 @utility th { @apply px-3 py-2 text-left text-xs font-semibold tracking-wide whitespace-nowrap text-slate-500 uppercase; }
 @utility td { @apply border-t border-slate-100 px-3 py-2 text-sm; }
 @utility nowrap { @apply whitespace-nowrap; }
+@utility note { @apply rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs text-slate-700; }
+@utility mono { @apply font-mono tabular-nums; }
 
-body { font-family: var(--font-sans); color: #0f172a; }
+html { background: var(--color-night); color-scheme: dark; }
+body { overflow-wrap: break-word; font-family: var(--font-sans); color: var(--color-slate-900); background: var(--color-night); }
+select { background: var(--color-night); color: var(--color-slate-900); }

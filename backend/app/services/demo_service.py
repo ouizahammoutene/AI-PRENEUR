@@ -11,8 +11,9 @@ import sqlite3
 from typing import Optional
 
 from .. import config
-from ..errors import not_found
-from . import payment_service
+from ..db import immediate as db_immediate
+from ..errors import ServiceError, not_found
+from . import audit_service, engine_runtime, payment_service
 from .auth_service import require_role
 
 HARD_CASE_AMOUNTS_DZD = [400, 350, 500, 450, 300, 600, 550, 400]
@@ -55,3 +56,56 @@ def run_hard_case(conn: sqlite3.Connection, payer_user: dict, merchant_id: Optio
         "results": results,
         "note": "Données synthétiques. Une alerte (REVIEW/BLOCK) n'est pas une fraude confirmée : elle part en file d'examen.",
     }
+
+
+# ------------------------------------------------------------------ simulation « QR dynamique altéré »
+
+ALTERED_QR_AMOUNT_DZD = 1850
+
+
+def simulate_altered_qr(conn: sqlite3.Connection, payer_user: dict, merchant_id: Optional[str] = None) -> dict:
+    """SIMULATION de démo : un QR dynamique dont le compte bénéficiaire a été remplacé par un autre compte.
+
+    - même construction de transaction et même moteur que le vrai flux (payment_service.build_transaction,
+      engine_runtime.build_state / engine_runtime.score) ;
+    - AUCUNE écriture dans payments, ledger_entries, alerts, devices : la simulation ne déplace aucun argent,
+      ne modifie pas l'état comportemental du payeur et n'entre dans AUCUNE statistique live ;
+    - tracée uniquement dans audit_log (action DEMO_SIMULATION, entité « simulation »).
+    """
+    if not config.DEMO_SIMULATIONS:
+        raise ServiceError(403, "SIMULATIONS_DISABLED", "Simulations de démo désactivées (QRS_DEMO_SIMULATIONS=0).")
+    require_role(payer_user, "payer")
+    m = _pick_merchant(conn, payer_user["id"], merchant_id)
+    altered = conn.execute("SELECT account_id FROM merchants WHERE id<>? ORDER BY id LIMIT 1", (m["id"],)).fetchone()
+    if altered is None:
+        raise not_found("Aucun autre compte disponible pour la simulation.")
+    dev = conn.execute("SELECT device_id, device_os FROM payments WHERE payer_user_id=? AND device_id IS NOT NULL "
+                       "GROUP BY device_id ORDER BY COUNT(*) DESC LIMIT 1", (payer_user["id"],)).fetchone()
+    now = config.now()
+    now_s = config.fmt(now)
+    req = {"merchant_id": m["id"], "amount_centimes": ALTERED_QR_AMOUNT_DZD * 100, "qr_type": "dynamic",
+           "created_at": config.fmt(now - config.timedelta(seconds=20)), "beneficiary_account_id": altered["account_id"]}
+    sig = {"device_id": dev["device_id"] if dev else None, "device_os": dev["device_os"] if dev else None,
+           "lat": m["lat"], "lon": m["lon"]}
+    sim_id = "SIM-" + secrets.token_hex(6).upper()
+    tx = payment_service.build_transaction(req, m, payer_user["id"], sig, now, sim_id)
+    state = engine_runtime.build_state(conn, payer_user["id"], m["id"], now_s, sig["device_id"])
+    result = engine_runtime.score(tx, state)
+    reasons = [r.model_dump() for r in result.explanation.reasons]
+    out = {
+        "simulation": "qr_dynamique_altere", "simulation_id": sim_id,
+        "titre": "Simulation : QR dynamique altéré",
+        "description": "Le QR présenté au client indique un compte bénéficiaire différent du compte du commerçant. "
+                       "Simulation : aucun QR réel n'a été modifié, aucun paiement n'est enregistré, aucun argent n'est déplacé.",
+        "merchant_id": m["id"], "merchant_name": m["name"], "compte_commercant": m["account_id"],
+        "compte_beneficiaire_qr": altered["account_id"], "amount_centimes": req["amount_centimes"],
+        "decision": result.decision.value, "score": result.score, "probabilite_modele": result.model_proba,
+        "seuil_review": result.review_threshold, "seuil_block": result.block_threshold,
+        "garde_fous_plancher": result.rule_floor or [], "reasons": reasons, "model_version": result.model_version,
+        "enregistre_dans_les_statistiques": False,
+    }
+    with db_immediate(conn):
+        audit_service.log(conn, payer_user["id"], "DEMO_SIMULATION", "simulation", sim_id,
+                          {k: out[k] for k in ("simulation", "merchant_id", "compte_beneficiaire_qr", "amount_centimes",
+                                               "decision", "score", "probabilite_modele", "garde_fous_plancher")}, ts=now_s)
+    return out

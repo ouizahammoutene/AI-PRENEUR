@@ -83,8 +83,12 @@ def score(tx: Transaction, state: dict, bundle: Optional[dict]) -> ScoreResult:
         verb = "bloqué" if decision == Decision.BLOCK else "mis en examen"
         summary = (f"Paiement {verb} par : {', '.join(src)}. Alerte à examiner : ce n'est pas une "
                    f"fraude confirmée tant qu'un analyste ne l'a pas qualifiée.")
+    floor_codes = [h.code for h in hits if rule_dec != Decision.AUTHORIZE and h.decision == rule_dec
+                   and (floor_rules is None or h.code in floor_rules)]
+    feats = {n: (None if not np.isfinite(v) else float(v)) for n, v in zip(FEATURE_NAMES, vector(f))}
     return ScoreResult(
         transaction_id=tx.transaction_id, score=final_score, decision=decision,
         explanation=Explanation(reasons=reasons, summary=summary), model_version=version,
         review_threshold=t_r, block_threshold=t_b,
+        model_proba=p if bundle is not None else None, rule_floor=floor_codes, features=feats,
     )

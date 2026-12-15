@@ -84,6 +84,22 @@ def list_transactions(conn: sqlite3.Connection, user: dict, *, decision: Optiona
     return {"total": total, "items": [dict(r) for r in rows]}
 
 
+def score_breakdown(d: dict) -> Optional[dict]:
+    """Décomposition du score affiché (= max(probabilité du modèle, plancher des règles)).
+    Retire les colonnes brutes de d. None pour l'historique non scoré ; champs à None quand la
+    valeur n'a pas été enregistrée (paiements antérieurs à la v1.1)."""
+    proba = d.pop("model_proba", None)
+    floor = d.pop("rule_floor", None)
+    feats = d.pop("features_json", None)
+    if d.get("decision") is None:
+        return None
+    fl = json.loads(floor) if floor else None
+    return {"enregistre": proba is not None, "score_affiche": d.get("score"), "probabilite_modele": proba,
+            "seuil_review": fl["review_threshold"] if fl else None, "seuil_block": fl["block_threshold"] if fl else None,
+            "garde_fous_plancher": fl["garde_fous"] if fl else None, "decision": d["decision"],
+            "features": json.loads(feats) if feats else None}
+
+
 def payment_detail(conn: sqlite3.Connection, user: dict, payment_id: str) -> dict:
     require_role(user, "analyst")
     p = conn.execute(
@@ -98,6 +114,7 @@ def payment_detail(conn: sqlite3.Connection, user: dict, payment_id: str) -> dic
     d.pop("response_json", None)
     d.pop("idempotency_key", None)
     d["reasons"] = _reasons(d.pop("reasons_json"))
+    d["score_breakdown"] = score_breakdown(d)
     alert = conn.execute("SELECT * FROM alerts WHERE payment_id=?", (payment_id,)).fetchone()
     d["alert"] = dict(alert) if alert else None
     d["verdicts"] = [dict(r) for r in conn.execute(

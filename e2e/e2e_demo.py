@@ -59,7 +59,8 @@ def main(argv=None) -> int:
             return pg
 
         def shot(pg, name):
-            if shots:
+            if shots:   # capture pleine page : en-tête et barre latérale non collants (sinon dupliqués dans l'image)
+                pg.add_style_tag(content="header{position:static!important} aside[data-testid=sidebar]{position:static!important;height:auto!important}")
                 pg.screenshot(path=str(shots / f"{name}.png"), full_page=True)
 
         m, c, an = ctx(), ctx(), ctx()
@@ -88,6 +89,7 @@ def main(argv=None) -> int:
         res = c.get_by_test_id("pay-result")
         expect(res).to_be_visible()
         expect(res.locator("[data-decision]")).to_have_attribute("data-decision", "AUTHORIZE")
+        expect(c.get_by_test_id("simulated-note")).to_contain_text("aucun argent réel déplacé")
         shot(c, "03_client_autorise")
         step("client : paiement AUTHORIZE")
         expect(m.get_by_test_id("request-status")).to_have_text("Utilisé", timeout=10_000)
@@ -120,6 +122,7 @@ def main(argv=None) -> int:
         step("60 000 DZD : REVIEW avec raison « Montant extrême », aucun débit")
 
         # ---- cas difficile
+        c.get_by_test_id("scenario-select").select_option("rafale")
         c.get_by_test_id("hard-case").click()
         hc = c.get_by_test_id("hard-case-results")
         expect(hc).to_be_visible(timeout=15_000)
@@ -130,10 +133,27 @@ def main(argv=None) -> int:
         shot(c, "05_cas_difficile")
         step(f"cas difficile : {decisions}")
 
+        # ---- simulation étiquetée : QR dynamique altéré (aucun paiement enregistré)
+        c.get_by_test_id("scenario-select").select_option("qr_altere")
+        c.get_by_test_id("run-simulation").click()
+        sim = c.get_by_test_id("simulation-result")
+        expect(sim).to_be_visible(timeout=15_000)
+        expect(sim.get_by_test_id("decision-receipt")).to_contain_text("Reçu de décision (simulation)")
+        expect(sim.get_by_test_id("decision-receipt").locator("[data-decision]").first).to_have_attribute("data-decision", "BLOCK")
+        step("simulation QR altéré : reçu de décision complet, BLOCK, hors statistiques")
+
         # ---- analyste
         an.goto(a.base + "/analyste")
         an.get_by_test_id(f"login-{ANALYST}").click()
         expect(an.get_by_test_id("bucket-confirmed")).to_be_visible()
+        # SOC : la simulation apparaît dans le flux (badge) mais dans AUCUN indicateur live
+        expect(an.get_by_test_id("feed-simulation").first).to_be_visible(timeout=10_000)
+        expect(an.get_by_test_id("feed-live").first).to_be_visible()
+        n_block_live = sum(d == "BLOCK" for d in decisions)
+        expect(an.get_by_test_id("kpi-block").locator(".text-3xl")).to_have_text(str(n_block_live))
+        expect(an.get_by_test_id("kpi-simulations").locator(".text-3xl")).to_have_text("1")
+        shot(an, "08b_soc")
+        step(f"SOC : flux live + simulation (badge), {n_block_live} BLOCK live, simulation non comptée")
         an.goto(a.base + "/analyste/file")
         rows = an.get_by_test_id("queue").locator("tbody tr")
         expect(rows.first).to_be_visible()
@@ -143,6 +163,15 @@ def main(argv=None) -> int:
         an.get_by_test_id("queue").locator("tbody tr").first.locator("a").click()   # REVIEW en tête
         expect(an.get_by_test_id("reasons")).to_be_visible()
         shot(an, "07_detail_alerte")
+        expect(an.get_by_test_id("decision-receipt")).to_be_visible()
+        expect(an.get_by_test_id("timeline-humain")).to_be_visible()
+        detail_url = an.url
+        an.get_by_test_id("open-graph").click()
+        expect(an.get_by_test_id("relation-graph")).to_be_visible()
+        expect(an.get_by_test_id("graph-warning")).to_contain_text("pas une preuve de fraude")
+        assert an.get_by_test_id("graph-edge").count() >= 3
+        an.goto(detail_url)
+        step("analyste : reçu de décision, traçabilité en 4 étapes, graphe de relations du paiement")
         an.get_by_test_id("v-legit").click()
         expect(an.get_by_test_id("verdict-msg")).to_contain_text("Aucun solde")
         an.goto(a.base + "/analyste/file")
@@ -162,8 +191,8 @@ def main(argv=None) -> int:
         expect(an.get_by_test_id("pr-curve").locator("svg path.recharts-curve").first).to_be_visible()
         expect(an.get_by_test_id("confusion")).to_be_visible()
         expect(an.get_by_test_id("families")).to_contain_text("Trajet impossible")
-        expect(an.get_by_test_id("brand")).to_contain_text("premier module de BANK SENTINEL")
-        for g in ("Investigation Center", "Detection Engine", "Fraud Intelligence Lab"):
+        expect(an.get_by_test_id("brand")).to_contain_text("Premier module de Bank Sentinel")
+        for g in ("Security Operations Center", "Investigation Center", "Fraud Intelligence Lab"):
             expect(an.get_by_test_id(f"nav-{g}")).to_be_visible()
         expect(an.get_by_test_id("configuration")).to_contain_text("non réentraîné")
         sim = an.get_by_test_id("cost-simulator")
@@ -173,6 +202,16 @@ def main(argv=None) -> int:
         an.get_by_test_id("cost-example").click()
         last = an.get_by_test_id("cost-table").locator("tbody tr").first.locator("td").last
         expect(last).not_to_have_text("—")
+        expect(an.get_by_test_id("limits")).to_be_visible()
+        expect(an.get_by_test_id("known-leak").first).to_be_visible()
+        an.goto(a.base + "/analyste/politiques")
+        expect(an.get_by_test_id("narrow-band")).to_contain_text("Bande étroite")
+        expect(an.get_by_test_id("role-AMOUNT_EXTREME")).to_contain_text("politique")
+        for code in ("MULE_FANIN", "IMPOSSIBLE_TRAVEL", "AMOUNT_UNUSUAL"):
+            expect(an.get_by_test_id(f"role-{code}")).to_contain_text("non bloquant")
+        for code in ("BENEFICIARY_MISMATCH", "NEW_DEVICE_BURST"):
+            expect(an.get_by_test_id(f"role-{code}")).to_contain_text("Garde-fou bloquant")
+        shot(an, "09b_politiques")
         an.goto(a.base + "/analyste/transactions")
         expect(an.get_by_test_id("tx-table").locator("tbody tr").first).to_be_visible()
         an.goto(a.base + "/analyste/audit")
@@ -186,6 +225,7 @@ def main(argv=None) -> int:
         an.get_by_test_id("lab-run").click()
         expect(an.get_by_test_id("lab-row-production")).to_be_visible(timeout=90_000)
         expect(an.get_by_test_id("error-analysis")).to_be_visible()
+        expect(an.get_by_test_id("scenario-verdict")).to_contain_text("attaques détectées")
         expect(an.get_by_test_id("gate")).to_have_count(0)            # sans candidat : rien à promouvoir
         step("Lab : scénario « rafale lente » rejoué, analyse d'erreurs affichée")
         an.get_by_test_id("lab-scenario").select_option("reference")

@@ -19,6 +19,8 @@ TZ_ALGIERS = timezone(timedelta(hours=1))
 PAYMENT_REQUEST_TTL_S = int(os.environ.get("QRS_PAYMENT_REQUEST_TTL_S", "300"))
 SESSION_TTL_S = 12 * 3600
 PUBLIC_BASE_URL = os.environ.get("QRS_PUBLIC_BASE_URL", "http://localhost:5173")
+# Simulations de démo (ex. QR dynamique altéré) : activées par défaut, désactivables avec QRS_DEMO_SIMULATIONS=0.
+DEMO_SIMULATIONS = os.environ.get("QRS_DEMO_SIMULATIONS", "1").strip().lower() not in ("0", "false", "non", "no", "off")
 
 # Soldes de demo (centimes). DONNEES SYNTHETIQUES.
 DEMO_PAYER_BALANCE_CENTIMES = 50_000 * 100       # 50 000 DZD

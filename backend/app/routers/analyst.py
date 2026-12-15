@@ -56,3 +56,22 @@ def audit(action: Optional[str] = None, limit: int = 200, user=Depends(get_user)
 @metrics_router.get("/model")
 def model(user=Depends(get_user), conn=Depends(get_conn)) -> dict:
     return svc.model_metrics(conn, user)
+
+
+# ---- Investigation Center : traçabilité et relations (lecture seule)
+from ..services import investigation_service as inv  # noqa: E402
+
+
+@router.get("/payments/{payment_id}/timeline")
+def payment_timeline(payment_id: str, user=Depends(get_user), conn=Depends(get_conn)) -> dict:
+    return inv.timeline(conn, user, payment_id)
+
+
+@router.get("/graph")
+def graph(type: str, id: str, limit: int = inv.MAX_NEIGHBOURS, user=Depends(get_user), conn=Depends(get_conn)) -> dict:
+    return inv.graph(conn, user, type, id, limit)
+
+
+@router.get("/entities")
+def entities(q: str = "", user=Depends(get_user), conn=Depends(get_conn)) -> list[dict]:
+    return inv.search_entities(conn, user, q)

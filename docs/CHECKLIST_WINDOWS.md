@@ -9,11 +9,11 @@ projet. **Si une sortie diffère de l'attendu : arrête-toi et colle-la-moi.**
 | 1 | `git status` puis `git log --oneline -3` | `working tree clean` ; en haut, le dernier commit de la livraison | les lignes |
 | 2 | `python --version` | `Python 3.10.x` à `3.13.x` | la ligne |
 | 3 | `scripts\install_backend.bat` | « Auto-contrôle du modèle : OK », bloc « Configuration de production » avec `-> OK` et `comparaison: identique`, puis « Installation terminée » et l'encadré « NE PAS lancer train_model.bat » | les 40 dernières lignes ; **tout** s'il y a ATTENTION, ÉCHEC ou ERREUR |
-| 4 | `scripts\run_tests.bat` | dernière ligne `120 passed` (avertissements normaux) | la dernière ligne ; en cas d'échec, tout le bloc `FAILURES` |
+| 4 | `scripts\run_tests.bat` | dernière ligne `136 passed` (avertissements normaux) | la dernière ligne ; en cas d'échec, tout le bloc `FAILURES` |
 | 5 | `scripts\diagnostic.bat` (≈ 15 s) | voir l'encadré ci-dessous | **toute** la sortie |
 | 6 | `scripts\start_demo.bat` | page http://localhost:8000 ; en-tête « QR Sentinel — premier module de BANK SENTINEL » | une capture d'écran ou l'erreur |
 | 7 | Navigateur : commerçant M00248 → 1850 → client P00404 → Confirmer | « Autorisé » | la décision |
-| 8 | Navigateur : analyste A0001 → Detection Engine → Modèle | ligne « XGBoost + 3 garde-fous (production) » : 313 fraudes signalées, 22 légitimes signalés à tort | une capture |
+| 8 | Navigateur : analyste A0001 → 01 Security Operations Center → Model Performance | ligne « XGBoost + 3 garde-fous (production) » : 313 fraudes signalées, 22 légitimes signalés à tort | une capture |
 | 9 | (optionnel) `scripts\run_e2e.bat` dans une **autre** fenêtre | `E2E OK`, puis `models/ réel : INCHANGÉ` | les 15 dernières lignes |
 
 **Sortie attendue de l'étape 5 (diagnostic)** — valeurs obtenues sous Linux [EXÉC] :

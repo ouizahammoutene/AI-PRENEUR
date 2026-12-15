@@ -3,8 +3,11 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { PaymentDetail, Verdict } from "../api/types";
 import DecisionBadge from "../components/DecisionBadge";
+import DecisionReceipt from "../components/DecisionReceipt";
+import TraceTimeline from "../components/TraceTimeline";
 import ExplanationPanel from "../components/ExplanationPanel";
 import { ErrorBox, PageTitle } from "../components/MetricCards";
+import { ErrorState, Skeleton } from "../components/ui";
 import { dt, dzd, STATUS_FR, VERDICT_FR } from "../lib/format";
 import { RequireRole } from "./guard";
 
@@ -29,18 +32,26 @@ function DetailInner() {
       setMsg(`${VERDICT_FR[v]} — ${r.note}`); setComment(""); await load();
     } catch (e) { setErr((e as Error).message); }
   };
-  if (!d) return <ErrorBox error={err} />;
+  if (!d) return err ? <ErrorState error={err} onRetry={() => { setErr(null); void load(); }} /> : <Skeleton lines={6} />;
   const last = d.verdicts[d.verdicts.length - 1];
   const canQualify = !!d.alert && (!last || last.verdict === "TRANSFERRED");
   const mismatch = d.beneficiary_account_id && d.beneficiary_account_id !== d.merchant_account_id;
   return (
     <div className="space-y-6">
-      <Link to="/analyste/file" className="text-sm text-brand-700 underline">← File de revue</Link>
-      <PageTitle title={`Paiement ${d.id}`} sub={<span className="flex items-center gap-2"><DecisionBadge decision={d.decision} /> {STATUS_FR[d.status]} · score {d.score?.toFixed(3) ?? "—"} · {d.model_version ?? "historique"}</span>} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link to="/analyste/file" className="text-sm text-brand-700 underline">← File d'alertes</Link>
+        <Link to={`/analyste/graphe?type=payment&id=${d.id}`} className="btn-ghost py-1 text-xs" data-testid="open-graph">Voir les relations de ce paiement</Link>
+      </div>
+      <PageTitle title={`Paiement ${d.id}`} sub={<span className="flex items-center gap-2"><DecisionBadge decision={d.decision} /> {STATUS_FR[d.status]} · {d.model_version ?? "historique synthétique"}</span>} />
+      <DecisionReceipt sb={d.score_breakdown} decision={d.decision} />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="card lg:col-span-2">
           <h2 className="mb-3 font-semibold">Pourquoi cette décision ?</h2>
           <ExplanationPanel reasons={d.reasons} />
+          {d.score_breakdown?.probabilite_modele != null && d.score_breakdown.seuil_review != null && d.score_breakdown.probabilite_modele < d.score_breakdown.seuil_review && d.decision !== "AUTHORIZE" && (
+            <p className="note mt-3" data-testid="model-would-authorize">
+              Le modèle seul aurait <strong>autorisé</strong> ce paiement (probabilité {d.score_breakdown.probabilite_modele.toFixed(4)} &lt; seuil {d.score_breakdown.seuil_review.toFixed(4)}).
+              Les facteurs « Modèle » ci-dessus ont poussé le score sans atteindre le seuil : la décision vient du garde-fou.</p>)}
           <p className="mt-3 text-xs text-slate-500">« Règle » = garde-fou qui impose au moins cette décision ; « Signal » = indice affiché mais non bloquant ; « Modèle » = facteur qui a le plus poussé le score XGBoost.</p>
         </div>
         <div className="card" data-testid="verdict-box">
@@ -65,6 +76,7 @@ function DetailInner() {
           <div className="mt-2"><ErrorBox error={err} /></div>
         </div>
       </div>
+      <TraceTimeline paymentId={d.id} />
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card">
           <h2 className="mb-2 font-semibold">Paiement</h2>

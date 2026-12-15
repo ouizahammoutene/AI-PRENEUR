@@ -236,15 +236,12 @@ def confirm_payment(conn: sqlite3.Connection, payer_user: dict, token: str, idem
     return response
 
 
-def _score_and_settle(conn, req, payer_id, idem_key, sig, now, now_s, actor) -> dict:
-    merchant = conn.execute("SELECT * FROM merchants WHERE id=?", (req["merchant_id"],)).fetchone()
-    amount = req["amount_centimes"]                       # relu en base
+def build_transaction(req, merchant, payer_id, sig, now, payment_id) -> Transaction:
+    """Transaction soumise au moteur (utilisée par le vrai flux ET par les simulations de démo)."""
     qr_age_s = max(0.0, (now - config.parse(req["created_at"])).total_seconds())  # calcule serveur
-    payment_id = _new_payment_id()
-
-    tx = Transaction(
+    return Transaction(
         transaction_id=payment_id, timestamp=now, payer_id=payer_id, merchant_id=merchant["id"],
-        amount_centimes=amount, qr_type=QRType(req["qr_type"]),
+        amount_centimes=req["amount_centimes"], qr_type=QRType(req["qr_type"]),
         qr_age_s=qr_age_s if req["qr_type"] == "dynamic" else None,
         device_id=sig["device_id"], device_os=sig["device_os"],
         payer_lat=sig["lat"], payer_lon=sig["lon"],
@@ -252,6 +249,13 @@ def _score_and_settle(conn, req, payer_id, idem_key, sig, now, now_s, actor) -> 
         merchant_category=merchant["category"],
         qr_beneficiary_id=req["beneficiary_account_id"], merchant_account_id=merchant["account_id"],
     )
+
+
+def _score_and_settle(conn, req, payer_id, idem_key, sig, now, now_s, actor) -> dict:
+    merchant = conn.execute("SELECT * FROM merchants WHERE id=?", (req["merchant_id"],)).fetchone()
+    amount = req["amount_centimes"]                       # relu en base
+    payment_id = _new_payment_id()
+    tx = build_transaction(req, merchant, payer_id, sig, now, payment_id)
     state = engine_runtime.build_state(conn, payer_id, merchant["id"], now_s, sig["device_id"])
     result = engine_runtime.score(tx, state)
 
@@ -273,18 +277,23 @@ def _score_and_settle(conn, req, payer_id, idem_key, sig, now, now_s, actor) -> 
     conn.execute(
         "INSERT INTO payments (id, request_id, payer_user_id, merchant_id, amount_centimes, qr_type, qr_age_s, "
         "beneficiary_account_id, idempotency_key, device_id, device_os, payer_lat, payer_lon, created_at, "
-        "score, decision, model_version, reasons_json, status, source) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'live')",
+        "score, decision, model_version, reasons_json, status, source, model_proba, rule_floor, features_json) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'live', ?,?,?)",
         (payment_id, req["id"], payer_id, merchant["id"], amount, req["qr_type"], tx.qr_age_s,
          req["beneficiary_account_id"], idem_key, sig["device_id"], sig["device_os"], sig["lat"], sig["lon"],
          now_s, result.score, result.decision.value, result.model_version,
-         json.dumps(reasons, ensure_ascii=False), status))
+         json.dumps(reasons, ensure_ascii=False), status, result.model_proba,
+         json.dumps({"garde_fous": result.rule_floor or [], "review_threshold": result.review_threshold,
+                     "block_threshold": result.block_threshold}), json.dumps(result.features, ensure_ascii=False)))
 
     balance_after = payer_wallet["balance_centimes"]
     if status == "SETTLED":
         balance_after = _transfer(conn, payment_id, payer_wallet["id"], benef_wallet["id"], amount, now_s)
         audit_service.log(conn, actor, "TRANSFER_SETTLED", "payment", payment_id,
                           {"amount_centimes": amount, "to": req["beneficiary_account_id"]}, ts=now_s)
+    elif status == "REJECTED_FUNDS":   # refus pour solde insuffisant : tracé (aucun débit, comportement inchangé)
+        audit_service.log(conn, actor, "PAYMENT_REJECTED_FUNDS", "payment", payment_id,
+                          {"amount_centimes": amount, "balance_centimes": payer_wallet["balance_centimes"]}, ts=now_s)
     elif status in ("HELD_REVIEW", "BLOCKED"):
         conn.execute("INSERT INTO alerts (payment_id, decision, status, created_at) VALUES (?,?, 'OPEN', ?)",
                      (payment_id, result.decision.value, now_s))

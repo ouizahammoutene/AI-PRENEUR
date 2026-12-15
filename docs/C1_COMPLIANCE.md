@@ -8,9 +8,9 @@ configuration de production v1.1, données synthétiques (`docs/METRICS.md`).
 | Accepter un paiement avec montant DZD, commerçant, payeur, heure, signaux appareil / localisation | `POST /api/pay/{jeton}/confirm` ; montant et commerçant relus en base ; heure serveur ; appareil et position optionnels (simulateur de signaux) | test_payment_security.py, E2E |
 | Rendre AUTHORIZE / REVIEW / BLOCK | `engine/scoring.py` : modèle + 3 garde-fous bloquants + deux seuils | test_engine_real.py, E2E (les 3 décisions) |
 | Expliquer les signaux en langage clair | Raisons Règle / Signal / Modèle en français, jamais fausses | test_rules.py::test_explanations_never_state_false_facts |
-| File d'attente des paiements à examiner | Page File de revue, `GET /api/analyst/queue` | test_analyst.py |
+| File d'attente des paiements à examiner | Investigation Center → File d'alertes (`GET /api/analyst/queue`) et alertes prioritaires du SOC (`GET /api/soc/alerts`) | test_analyst.py |
 | Verdicts CONFIRMED_FRAUD / LEGITIMATE / TRANSFERRED + journal | `POST /api/analyst/alerts/{id}/verdict`, journal d'audit | test_analyst.py, page Journal |
-| Fraudes détectées et fausses alertes présentées séparément ; alerte ≠ fraude confirmée | Tableau de bord : fraudes confirmées / fausses alertes / en attente ; verdicts simulés à part | test_analyst.py::test_simulated_verdicts_counted_separately |
+| Fraudes détectées et fausses alertes présentées séparément ; alerte ≠ fraude confirmée | Security Operations Center → Vue d'ensemble : fraudes confirmées / fausses alertes / en attente ; verdicts simulés et simulations de démo à part | test_analyst.py::test_simulated_verdicts_counted_separately |
 | Modèle supervisé simple + règles transparentes + deux seuils | XGBoost (+ baseline HistGradientBoosting), 6 règles lisibles (3 garde-fous bloquants dont 1 métier, 3 signaux non bloquants), seuils REVIEW/BLOCK choisis sur la validation | docs/FEATURES.md, docs/METRICS.md |
 | Précision, rappel, F1, courbe PR, matrice de confusion, compromis | docs/METRICS.md, page Modèle | test_registry_gate.py (cohérence) |
 | Split temporel, aucune info future, aucun label en entrée | train 1-42 / val 43-50 / test 51-60 ; état strictement antérieur | test_future_invariance.py, test_no_label_leak.py, test_lab_same_pipeline.py |

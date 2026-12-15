@@ -19,7 +19,7 @@ node_modules/
 *.sqlite3
 
 # Caches et sorties regenerables
-data/processed/lab/
+# data/processed/lab/ : données précalculées des 7 scénarios du Lab VERSIONNÉES (déploiement 512 Mo, voir render.yaml)
 e2e/captures/
 e2e/captures_repetition/
 
@@ -31,3 +31,9 @@ data/external/*.pdf
 Thumbs.db
 .idea/
 .vscode/
+
+# Render / environnements locaux
+.venv/
+venv/
+*.db
+.env

@@ -59,10 +59,10 @@ def evaluate(tx: Transaction, f: dict) -> list[RuleHit]:
         dec = Decision.BLOCK if n_burst >= BURST_BLOCK_N else Decision.REVIEW
         age = "jamais vu auparavant" if f["device_known"] == 0 else f"vu pour la première fois il y a {_fmt_age(f['device_age_h'])}"
         hits.append(RuleHit("NEW_DEVICE_BURST", dec,
-                            f"{int(n_burst)} paiements en moins d'une heure depuis un appareil {age}."))
+                            f"{int(n_burst)} tentatives de paiement en moins d'une heure depuis un appareil {age}."))
     if f["dist_last_km"] >= TRAVEL_MIN_KM and f["speed_kmh"] >= TRAVEL_MIN_KMH:
         hits.append(RuleHit("IMPOSSIBLE_TRAVEL", Decision.REVIEW,
-                            f"Paiement à {_fmt_int(f['dist_last_km'])} km du précédent, {_fmt_int(f['minutes_since_last'])} min "
+                            f"Tentative de paiement à {_fmt_int(f['dist_last_km'])} km de la précédente, {_fmt_int(f['minutes_since_last'])} min "
                             f"plus tard (≈ {_fmt_int(f['speed_kmh'])} km/h) : trajet impossible."))
     if f["amount_ratio"] >= AMOUNT_EXTREME_RATIO and tx.amount_centimes >= AMOUNT_EXTREME_MIN_DZD * 100 \
             and f["payer_n_hist_log"] > 1.6:

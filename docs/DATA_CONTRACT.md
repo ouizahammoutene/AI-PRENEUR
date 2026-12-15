@@ -24,6 +24,15 @@ Correspondance avec les colonnes des CSV : voir `docs/CONTRAT.md` §2.
 
 `transaction_id`, `score` ∈ [0,1], `decision` (AUTHORIZE / REVIEW / BLOCK), `explanation` (liste de raisons `code/label/weight` + résumé), `model_version`, `review_threshold`, `block_threshold`.
 
+Extension v1.1 (additive, champs **optionnels**, `None` par défaut ; la décision et le `score` ne changent pas) :
+- `model_proba` : probabilité brute du modèle, avant le plancher des garde-fous (`None` en mode « règles seules ») ;
+- `rule_floor` : codes des garde-fous dont la décision est celle des règles (liste vide si aucun) ;
+- `features` : valeurs des features au moment du scoring (`None` pour une valeur manquante).
+
+`score` reste `max(model_proba, plancher)`. Stockés dans `payments.model_proba`, `payments.rule_floor`
+(JSON avec les seuils appliqués) et `payments.features_json`, colonnes ajoutées nullables : les paiements
+antérieurs affichent « non enregistrée ».
+
 Règle : score ≥ block → BLOCK ; score ≥ review → REVIEW ; sinon AUTHORIZE.
 
 ## Actions d'analyste

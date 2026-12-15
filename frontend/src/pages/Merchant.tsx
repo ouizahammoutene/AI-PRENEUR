@@ -27,7 +27,8 @@ function MerchantInner() {
   useEffect(() => { refresh().catch((e) => setErr(e.message)); }, []);
 
   const payLink = req ? `${window.location.origin}/pay/${req.token}` : "";
-  useEffect(() => { if (payLink) QRCode.toDataURL(payLink, { width: 280, margin: 1 }).then(setQr); }, [payLink]);
+  useEffect(() => { if (payLink) QRCode.toDataURL(payLink, { width: 400, margin: 2 }).then(setQr); }, [payLink]);
+  const localOnly = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(window.location.hostname);
 
   const active = !!req && (!st || st.status === "PENDING");
   usePolling(async () => {
@@ -48,7 +49,7 @@ function MerchantInner() {
       setReq(r); setSt(null); setQr("");
     } catch (e) { setErr((e as Error).message); }
   };
-  const left = req ? Math.max(0, Math.round((new Date(req.expires_at).getTime() - now) / 1000)) : 0;
+  const left = req ? Math.max(0, Math.floor((new Date(req.expires_at).getTime() - now) / 1000)) : 0;
 
   return (
     <div>
@@ -68,14 +69,16 @@ function MerchantInner() {
           {req && (
             <div className="mt-5 flex flex-col items-center gap-3 border-t border-slate-100 pt-5" data-testid="qr-block">
               <div className="text-3xl font-bold tabular-nums">{dzd(req.amount_centimes)}</div>
-              {qr && <img src={qr} alt="QR de paiement" className="h-64 w-64 rounded-lg border border-slate-200" />}
+              {qr && <img src={qr} alt="QR de paiement" className="aspect-square w-full max-w-[320px] rounded-xl bg-white p-2" />}
+              {localOnly && <p className="note text-center" data-testid="localhost-warning">Ce QR pointe vers <strong>{window.location.host}</strong> : un téléphone ne pourra pas l'ouvrir. Ouvrez cette page par l'adresse du tunnel ou du Wi-Fi local.</p>}
               <a href={payLink} target="_blank" rel="noreferrer" className="max-w-full truncate text-xs text-brand-700 underline" data-testid="pay-link">{payLink}</a>
-              <div className="flex items-center gap-2 text-sm">
+              <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
                 <span className="text-slate-500">Statut :</span>
-                <strong data-testid="request-status">{STATUS_FR[st?.status ?? "PENDING"]}</strong>
+                <strong className="rounded-full border border-slate-300 px-3 py-1" data-testid="request-status">{STATUS_FR[st?.status ?? "PENDING"]}</strong>
                 {st?.payment && <DecisionBadge decision={st.payment.decision} />}
-                {(!st || st.status === "PENDING") && <span className="text-xs text-slate-400">expire dans {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>}
               </div>
+              {(!st || st.status === "PENDING") && <div className="font-mono text-2xl tabular-nums text-slate-800" data-testid="countdown" aria-label="Temps restant">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</div>}
+              {(!st || st.status === "PENDING") && <div className="text-[11px] text-slate-500">Statut mis à jour automatiquement (interrogation toutes les 1,5 s)</div>}
               {st?.payment && <div className="text-sm" data-testid="request-payment-status">{STATUS_FR[st.payment.status]}</div>}
             </div>
           )}

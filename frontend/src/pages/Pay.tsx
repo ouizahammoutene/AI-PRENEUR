@@ -5,6 +5,7 @@ import type { ConfirmOut, Me, PayView } from "../api/types";
 import DecisionBadge from "../components/DecisionBadge";
 import ExplanationPanel from "../components/ExplanationPanel";
 import { ErrorBox } from "../components/MetricCards";
+import { ErrorState, Skeleton } from "../components/ui";
 import { dzd, STATUS_FR } from "../lib/format";
 import { WILAYAS } from "../lib/wilayas";
 import { RequireRole } from "./guard";
@@ -50,19 +51,21 @@ function PayInner() {
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
 
-  if (!view) return <div className="mx-auto max-w-lg"><ErrorBox error={err} />{!err && <p className="text-sm text-slate-500">Chargement…</p>}</div>;
+  if (!view) return <div className="mx-auto max-w-lg">{err ? <ErrorState error={err} /> : <Skeleton lines={4} />}</div>;
   const payable = view.status === "PENDING" && !res;
-  const tone = res ? { AUTHORIZE: "border-emerald-300 bg-emerald-50", REVIEW: "border-amber-300 bg-amber-50", BLOCK: "border-red-300 bg-red-50" }[res.decision] : "";
+  const tone = res ? { AUTHORIZE: "border-emerald-300", REVIEW: "border-amber-300", BLOCK: "border-red-300" }[res.decision] : "";
+  const headline = res ? { AUTHORIZE: ["Paiement autorisé", "text-emerald-700"], REVIEW: ["Paiement en examen", "text-amber-700"], BLOCK: ["Paiement bloqué", "text-red-700"] }[res.decision] : null;
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_360px]">
       <div className="space-y-4">
-        <div className="card">
-          <div className="label">Payer</div>
+        <div className="card" data-testid="pay-summary">
+          <div className="text-xs font-semibold tracking-wide text-brand-700 uppercase">Résumé du paiement</div>
+          <div className="label mt-3">Payer</div>
           <div className="text-lg font-semibold" data-testid="pay-merchant">{view.merchant_name}</div>
           <div className="text-xs text-slate-500">{view.merchant_category} · {view.merchant_wilaya} · {view.merchant_id}</div>
           <div className="mt-4 text-4xl font-bold tabular-nums" data-testid="pay-amount">{dzd(view.amount_centimes)}</div>
-          <div className="mt-1 text-xs text-slate-500">Montant fixé par le commerçant et relu par le serveur.</div>
+          <div className="mt-1 text-xs text-slate-500">Montant fixé par le commerçant et relu par le serveur. Vérifiez le commerçant et le montant avant de confirmer.</div>
           <div className="mt-4 text-sm">Votre solde : <strong>{dzd(me?.wallet?.balance_centimes)}</strong></div>
           {view.status !== "PENDING" && !res && (
             <div className="mt-4 rounded-lg bg-slate-100 px-3 py-2 text-sm" data-testid="pay-unavailable">
@@ -73,20 +76,26 @@ function PayInner() {
             {busy ? "Vérification…" : `Confirmer le paiement de ${dzd(view.amount_centimes)}`}</button>}
           <div className="mt-3"><ErrorBox error={err} /></div>
         </div>
-        {res && (
-          <div className={`card border-2 ${tone}`} data-testid="pay-result">
-            <div className="flex items-center gap-3"><DecisionBadge decision={res.decision} /><strong className="text-lg">{res.status_label}</strong></div>
-            <div className="mt-2 text-sm text-slate-700">Paiement {res.payment_id} · {dzd(res.amount_centimes)} · nouveau solde <strong>{dzd(res.payer_balance_centimes)}</strong></div>
-            {res.decision !== "AUTHORIZE" && <p className="mt-2 text-xs text-slate-600">Ce paiement est signalé à un analyste. Un signalement n'est pas une accusation de fraude : il sera examiné.</p>}
-            <div className="mt-4"><ExplanationPanel reasons={res.reasons} /></div>
-            <div className="mt-3 text-xs text-slate-400">score {res.score.toFixed(2)} · modèle {res.model_version}</div>
-            <Link to="/client" className="btn-ghost mt-4">Retour au portefeuille</Link>
+        {res && headline && (
+          <div className="fixed inset-0 z-40 overflow-y-auto bg-night/95 px-4 py-8" role="dialog" aria-modal="true">
+            <div className={`card mx-auto max-w-lg border-2 ${tone}`} data-testid="pay-result">
+              <div className="flex items-center gap-3"><DecisionBadge decision={res.decision} /><span className="text-xs text-slate-500">{res.status_label}</span></div>
+              <div className={`mt-3 text-3xl font-semibold ${headline[1]}`} data-testid="pay-headline">{headline[0]}</div>
+              <div className="mt-2 font-mono text-2xl tabular-nums">{dzd(res.amount_centimes)}</div>
+              <div className="text-sm text-slate-600">{view.merchant_name}</div>
+              {res.decision !== "AUTHORIZE" && <p className="mt-3 text-sm text-slate-700">Aucun montant n'a été débité. Le paiement est signalé à un analyste : un signalement n'est pas une accusation de fraude.</p>}
+              {res.status === "REJECTED_FUNDS" && <p className="mt-3 text-sm text-slate-700">Solde insuffisant : aucun montant n'a été débité.</p>}
+              <div className="mt-4"><div className="label">Raisons principales</div><ExplanationPanel reasons={res.reasons.slice(0, 3)} /></div>
+              <p className="note mt-4" data-testid="simulated-note"><strong>Paiement simulé, aucun argent réel déplacé</strong> — portefeuilles de démonstration, données synthétiques. Solde de démo après l'opération : {dzd(res.payer_balance_centimes)}.</p>
+              <div className="mt-2 font-mono text-[10px] text-slate-500">{res.payment_id} · modèle {res.model_version}</div>
+              <Link to="/client" className="btn-primary mt-4 w-full">Retour au portefeuille</Link>
+            </div>
           </div>
         )}
       </div>
-      <aside className="card h-fit border-dashed border-amber-300 bg-amber-50/50" data-testid="signal-simulator">
-        <div className="text-xs font-bold tracking-wide text-amber-800 uppercase">Simulateur de signaux — démo</div>
-        <p className="mt-1 text-xs text-amber-900/80">En production, ces signaux viennent du téléphone. Ici on les choisit pour montrer le comportement du moteur.</p>
+      <details className="card h-fit border-dashed" data-testid="signal-simulator" open={typeof window !== "undefined" && window.innerWidth >= 1024}>
+        <summary className="cursor-pointer text-xs font-bold tracking-wide text-slate-600 uppercase">Options de démo : simulateur de signaux</summary>
+        <p className="mt-1 text-xs text-slate-500">En production, ces signaux viennent du téléphone. Ici on les choisit pour montrer le comportement du moteur.</p>
         <div className="mt-4 space-y-4 text-sm">
           <fieldset>
             <legend className="label">Appareil</legend>
@@ -105,7 +114,7 @@ function PayInner() {
             <label className="flex items-center gap-2"><input type="radio" checked={pos === "none"} onChange={() => setPos("none")} disabled={!payable} /> Position non partagée</label>
           </fieldset>
         </div>
-      </aside>
+      </details>
     </div>
   );
 }

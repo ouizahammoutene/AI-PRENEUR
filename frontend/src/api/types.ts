@@ -47,7 +47,12 @@ export interface TxItem {
   decision: Decision | null; status: PaymentStatus; score: number | null; source: string; device_id: string | null;
   alert_id: number | null; alert_status: string | null; verdict: Verdict | null;
 }
+export interface ScoreBreakdown {
+  enregistre: boolean; score_affiche: number | null; probabilite_modele: number | null; seuil_review: number | null;
+  seuil_block: number | null; garde_fous_plancher: string[] | null; decision: Decision; features: Record<string, number | null> | null;
+}
 export interface PaymentDetail {
+  score_breakdown: ScoreBreakdown | null;
   id: string; created_at: string; payer_user_id: string; merchant_id: string; merchant_name: string; merchant_category: string;
   merchant_wilaya: string; merchant_account_id: string; beneficiary_account_id: string | null; amount_centimes: number;
   qr_type: string | null; qr_age_s: number | null; device_id: string | null; device_os: string | null;
@@ -128,3 +133,47 @@ export interface LabRunSummary {
   promoted_version: string | null; fraudes: number; systemes: Record<string, { recall: number; precision: number; fp: number }>;
 }
 export interface LabRuns { runs: LabRunSummary[]; robustesse: Record<string, Record<string, { recall: number; precision: number; fp: number }>> }
+
+// ---- Security Operations Center (lecture seule ; live, historique et simulations séparés)
+export interface SocOverview {
+  periode: string;
+  live: { volume: number; montant_centimes: number; AUTHORIZE: number; REVIEW: number; BLOCK: number; solde_insuffisant: number };
+  historique_synthetique: { volume: number; montant_centimes: number; debut: string | null; fin: string | null; note: string };
+  alertes_live: { ouvertes: number; fermees: number };
+  verdicts: { humain: { fraudes_confirmees: number; fausses_alertes: number; en_attente: number }; simule: { fraudes_confirmees: number; fausses_alertes: number } };
+  simulations: { nombre: number; note: string };
+  note: string;
+}
+export interface FeedItem {
+  kind: "live" | "historique" | "simulation"; id: string; created_at: string; payer_user_id: string; merchant_id: string | null;
+  merchant_name: string | null; amount_centimes: number | null; decision: Decision | null; status: PaymentStatus | null;
+  score: number | null; alert_id: number | null; simulation?: string;
+}
+export interface Feed { items: FeedItem[]; cursor: string | null; mode: string }
+export interface PriorityAlert {
+  alert_id: number; decision: Decision; alert_status: string; created_at: string; payment_id: string; payer_user_id: string;
+  merchant_id: string; merchant_name: string; amount_centimes: number; score: number; model_proba: number | null;
+  verdict: Verdict | null; reasons: Reason[];
+}
+export interface Series<T> { question: string; note?: string; series: T[] }
+export interface SocAnalytics {
+  live_decisions_par_heure: Series<{ heure: string; AUTHORIZE: number; REVIEW: number; BLOCK: number }>;
+  live_regles_sur_alertes: Series<{ code: string; alertes: number }> & { alertes: number };
+  live_par_categorie: Series<{ categorie: string; paiements: number; alertes: number }>;
+  historique_par_jour: Series<{ jour: string; paiements: number; montant_centimes: number }>;
+  historique_montants: Series<{ tranche_dzd: string; paiements: number }>;
+}
+export interface SimulationResult {
+  simulation: string; simulation_id: string; titre: string; description: string; merchant_id: string; merchant_name: string;
+  compte_commercant: string; compte_beneficiaire_qr: string; amount_centimes: number; decision: Decision; score: number;
+  probabilite_modele: number | null; seuil_review: number; seuil_block: number; garde_fous_plancher: string[];
+  reasons: Reason[]; model_version: string; enregistre_dans_les_statistiques: boolean;
+}
+
+// ---- Investigation Center : traçabilité et relations
+export interface TimelineEvent { ts: string | null; label: string; source: string; details: Record<string, unknown>; enregistre: boolean }
+export interface Timeline { payment_id: string; source: string; regle: string; steps: { etape: string; titre: string; evenements: TimelineEvent[] }[] }
+export interface GraphNode { id: string; type: string; ref: string; label: string; center: boolean; alertes?: number; decision?: Decision | null; alerte?: number | null }
+export interface GraphEdge { source: string; target: string; type: string; label: string; sql: string; count: number }
+export interface Graph { center: string; nodes: GraphNode[]; edges: GraphEdge[]; notes: string[]; voisins_affiches: number; voisins_total: number; limite: number; tronque: boolean; avertissement: string }
+export interface EntityHit { type: string; ref: string; label: string }

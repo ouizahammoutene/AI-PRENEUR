@@ -21,13 +21,13 @@ echo   *  ne correspondraient plus. Les tests le signaleront.              *
 echo   ********************************************************************
 echo.
 set "CONFIRME="
-set /p CONFIRME=Taper REENTRAINER en majuscules pour continuer (autre chose = annuler) :
+set /p CONFIRME=Taper REENTRAINER en majuscules pour continuer (autre chose = annuler) : 
 if not "%CONFIRME%"=="REENTRAINER" (
   echo Annule : rien n'a ete modifie.
   exit /b 0
 )
 call "%~dp0\..\.venv\Scripts\activate.bat"
 cd /d "%~dp0\..\backend"
-set /p NOM=Nom de la personne qui valide la promotion (vide = candidat seulement) :
+set /p NOM=Nom de la personne qui valide la promotion (vide = candidat seulement) : 
 if "%NOM%"=="" (python -m scripts.train_v1) else (python -m scripts.train_v1 --promote-by "%NOM%")
 echo Relancer scripts\reset_demo.bat pour enregistrer le modele dans la base de demo.

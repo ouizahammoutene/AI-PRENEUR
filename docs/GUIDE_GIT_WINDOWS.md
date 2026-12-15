@@ -39,7 +39,7 @@ Attendu :
 - `git status` : `On branch qr-sentinel-v1` et `nothing to commit, working tree clean`.
 - `git log --oneline -8` : les commits listés dans la livraison, le plus récent en haut.
 - `git tag` : `base-origine`, `p0-gel`, `p0-stable`, `p1-analyse`, `p1-avant-regles`, `p1-docs`,
-  `p1-final`, `p1-garde-fous`, `p1-stable`, `sauvegarde-pc-a8f6c17`, `v1-ref` (ordre alphabétique).
+  `p1-final`, `p1-garde-fous`, `p1-stable`, `p2-avant-ui`, `p2-final`, `p2-phase1` à `p2-phase4`, `p3-avant-render`, `p3-render`, `sauvegarde-pc-a8f6c17`, `v1-ref` (ordre alphabétique).
 - `git branch` : `main` et `* qr-sentinel-v1`.
 - `git remote -v` : `origin  https://github.com/ouizahammoutene/AI-PRENEUR.git` (fetch et push).
 
@@ -49,14 +49,14 @@ ligne), **ne rien committer** : copie-moi la sortie.
 ## 4. Tester AVANT de publier
 
 Suivre `docs/CHECKLIST_WINDOWS.md` : `scripts\install_backend.bat`, `scripts\run_tests.bat`
-(attendu `120 passed`), `scripts\diagnostic.bat`, `scripts\start_demo.bat`. Ne publie que si tout est
+(attendu `136 passed`), `scripts\diagnostic.bat`, `scripts\start_demo.bat`. Ne publie que si tout est
 conforme ; sinon copie-moi les sorties.
 
 ## 5. Publier sur une NOUVELLE branche (jamais sur main, jamais --force)
 
 ```bat
 git push -u origin qr-sentinel-v1
-git push origin base-origine v1-ref p0-gel p0-stable p1-analyse p1-avant-regles p1-garde-fous p1-docs p1-stable p1-final
+git push origin base-origine v1-ref p0-gel p0-stable p1-analyse p1-avant-regles p1-garde-fous p1-docs p1-stable p1-final p2-avant-ui p2-phase1 p2-phase2 p2-phase3 p2-phase4 p2-final p3-avant-render p3-render
 ```
 
 - **Ne pousse PAS `sauvegarde-pc-a8f6c17`** (décision d'équipe) : il reste uniquement en local. Contenu vérifié
